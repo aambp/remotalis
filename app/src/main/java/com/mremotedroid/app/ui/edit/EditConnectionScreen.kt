@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -67,6 +71,20 @@ fun EditConnectionScreen(
                     }
                 }
             )
+        },
+        // always in reach, also above the keyboard
+        bottomBar = {
+            if (!s.loading) androidx.compose.material3.Button(
+                onClick = { vm.save(defaultName, onBack) },
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.background)
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .fillMaxWidth()
+                    .height(56.dp)
+            ) { Text(stringResource(R.string.action_save), style = MaterialTheme.typography.titleMedium) }
         }
     ) { padding ->
         if (s.loading) {
@@ -303,10 +321,6 @@ fun EditConnectionScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Button(
-                onClick = { vm.save(defaultName, onBack) },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(stringResource(R.string.action_save)) }
         }
     }
 }

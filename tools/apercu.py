@@ -63,10 +63,13 @@ def type_into(label, text):
     if tap(label):
         sh(f"input text '{text}'")
         time.sleep(1)
+        sh("input keyevent 111")  # Escape: closes the keyboard
+        time.sleep(1)
 
 
 # the emulator's own launcher may be too slow and ask to be closed
 sh("settings put global hide_error_dialogs 1")
+sh("settings put secure immersive_mode_confirmations confirmed")
 time.sleep(20)
 sh("input keyevent HOME")
 time.sleep(5)
@@ -88,12 +91,11 @@ tap("Ajouter")
 sh("input keyevent BACK")
 time.sleep(1)
 shot("03-accueil")
-tap("Terminal et fichiers", timeout=1) or tap("10.0.2.2", part=True)
+tap("10.0.2.2", part=True)
 shot("04-fiche")
 tap("Ouvrir la session")
 type_into("Nom d'utilisateur", "demo")
 type_into("Mot de passe", "demo-essai")
-sh("input keyevent BACK")
 shot("05-modifier")
 tap("Enregistrer")
 tap("10.0.2.2", part=True)
