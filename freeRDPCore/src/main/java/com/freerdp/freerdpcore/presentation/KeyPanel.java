@@ -58,16 +58,16 @@ public class KeyPanel extends LinearLayout
 	private static final int REPEAT_DELAY_MS = 400;
 	private static final int REPEAT_INTERVAL_MS = 60;
 
-	private static final int COLOR_PANEL = 0xFF111827;
-	private static final int COLOR_KEY = 0xFF243044;
-	private static final int COLOR_KEY_PRESSED = 0xFF3B4C68;
-	private static final int COLOR_TEXT = 0xFFE2E8F0;
-	private static final int COLOR_TAB_TEXT = 0xFF94A3B8;
-	private static final int COLOR_TAB_ACTIVE = 0xFF1E293B;
-	private static final int COLOR_ACCENT = 0xFF2AA39C;
-	private static final int COLOR_ONCE = 0xFF12394F;
-	private static final int COLOR_ONCE_TEXT = 0xFF7DD3FC;
-	private static final int COLOR_LOCKED_TEXT = 0xFF082F49;
+	private static final int COLOR_PANEL = 0xFF15203A;
+	private static final int COLOR_KEY = 0xFF24314F;
+	private static final int COLOR_KEY_PRESSED = 0xFF3A4B73;
+	private static final int COLOR_TEXT = 0xFFEEF3FB;
+	private static final int COLOR_TAB_TEXT = 0xFFA3B1CB;
+	private static final int COLOR_TAB_ACTIVE = 0xFF24314F;
+	private static final int COLOR_ACCENT = 0xFF7FD3C4;
+	private static final int COLOR_ONCE = 0xFF173C46;
+	private static final int COLOR_ONCE_TEXT = 0xFF7FD3C4;
+	private static final int COLOR_LOCKED_TEXT = 0xFF0B1326;
 
 	public interface Listener {
 		/** A key that has no character, or Enter/Backspace. */
@@ -204,9 +204,13 @@ public class KeyPanel extends LinearLayout
 	{
 		super(context, attrs);
 		setOrientation(VERTICAL);
-		setBackgroundColor(COLOR_PANEL);
-		int pad = dp(5);
-		setPadding(pad, pad, pad, pad);
+		GradientDrawable panel = new GradientDrawable();
+		panel.setColor(COLOR_PANEL);
+		float corner = dp(22);
+		panel.setCornerRadii(new float[] { corner, corner, corner, corner, 0, 0, 0, 0 });
+		setBackground(panel);
+		int pad = dp(6);
+		setPadding(pad, dp(8), pad, pad);
 		// keys keep their order in right-to-left locales, like on a real keyboard
 		setLayoutDirection(LAYOUT_DIRECTION_LTR);
 	}
@@ -527,7 +531,7 @@ public class KeyPanel extends LinearLayout
 	{
 		GradientDrawable shape = new GradientDrawable();
 		shape.setColor(color);
-		shape.setCornerRadius(dp(8));
+		shape.setCornerRadius(dp(13));
 		if (outline != 0)
 			shape.setStroke(dp(2), outline);
 		return shape;

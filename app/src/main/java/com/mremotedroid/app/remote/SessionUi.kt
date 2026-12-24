@@ -83,7 +83,7 @@ object SessionUi {
         background = RippleDrawable(
             ColorStateList.valueOf(0x40FFFFFF),
             GradientDrawable().apply {
-                setColor(0xFF1F6FB2.toInt())
+                setColor(0xFF2F5BB0.toInt())
                 cornerRadius = dp(activity, 24).toFloat()
             },
             null

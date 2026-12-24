@@ -726,16 +726,11 @@ public class SessionActivity extends AppCompatActivity
 		    : ((View)sessionMenuButton.getParent()).getHeight();
 	}
 
+	/** The session's commands as a dock of tiles at the bottom, over the desktop. */
 	private void showSessionMenu(View anchor)
 	{
 		if (anchor == null)
 			return;
-		final LinearLayout list = new LinearLayout(this);
-		list.setOrientation(LinearLayout.VERTICAL);
-		GradientDrawable bg = new GradientDrawable();
-		bg.setColor(0xE6202124);
-		bg.setCornerRadius(dp(14));
-
 		// Not focusable: the session window keeps input focus, so the soft keyboard
 		// stays bound (and open) while the menu is used. Outside taps still dismiss it;
 		// Back is handled by the activity's back callback.
@@ -744,143 +739,108 @@ public class SessionActivity extends AppCompatActivity
 		popup.setOutsideTouchable(true);
 		sessionMenuPopup = popup;
 		popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		popup.setElevation(dp(8));
+		popup.setElevation(dp(10));
+		popup.setAnimationStyle(android.R.style.Animation_InputMethod);
 
 		boolean pointerOn = touchPointerView.getVisibility() == View.VISIBLE;
-		addSessionMenuRow(list, popup, R.drawable.icon_menu_touch_pointer,
-		                  getString(pointerOn ? R.string.menu_mouse_pointer_off
-		                                      : R.string.menu_mouse_pointer_on),
-		                  R.id.session_touch_pointer);
-		addSessionMenuRow(list, popup, R.drawable.ic_key_keyboard,
-		                  getString(R.string.menu_sys_keyboard), R.id.session_sys_keyboard);
-		addSessionMenuRow(list, popup, R.drawable.ic_key_functions,
-		                  getString(R.string.menu_ext_keyboard), R.id.session_ext_keyboard);
-		addSessionMenuRow(list, popup, R.drawable.ic_session_rotate, getString(orientationLabel()),
-		                  R.id.session_orientation);
-		addSessionMenuRow(list, popup, R.drawable.ic_session_scale, scaleLabel(),
-		                  R.id.session_scale);
-		addSessionMenuRow(list, popup, R.drawable.ic_session_fit,
-		                  getString(R.string.menu_fit_screen), R.id.session_fit_screen);
-		addSessionMenuRow(list, popup, R.drawable.ic_session_list, getString(R.string.menu_to_list),
-		                  R.id.session_to_list);
-		addSessionMenuRow(list, popup, R.drawable.icon_menu_disconnect,
-		                  getString(R.string.menu_disconnect), R.id.session_disconnect);
+		java.util.List<View> tiles = new java.util.ArrayList<>();
+		tiles.add(menuTile(popup, R.drawable.icon_menu_touch_pointer,
+		                   getString(pointerOn ? R.string.menu_mouse_pointer_off
+		                                       : R.string.menu_mouse_pointer_on),
+		                   R.id.session_touch_pointer, pointerOn));
+		tiles.add(menuTile(popup, R.drawable.ic_key_keyboard, getString(R.string.menu_sys_keyboard),
+		                   R.id.session_sys_keyboard, sysKeyboardVisible));
+		tiles.add(menuTile(popup, R.drawable.ic_key_functions, getString(R.string.menu_ext_keyboard),
+		                   R.id.session_ext_keyboard, extKeyboardVisible));
+		tiles.add(menuTile(popup, R.drawable.ic_session_rotate, getString(orientationLabel()),
+		                   R.id.session_orientation, false));
+		tiles.add(menuTile(popup, R.drawable.ic_session_scale, scaleLabel(), R.id.session_scale,
+		                   false));
+		tiles.add(menuTile(popup, R.drawable.ic_session_fit, getString(R.string.menu_fit_screen),
+		                   R.id.session_fit_screen, false));
+		tiles.add(menuTile(popup, R.drawable.ic_session_list, getString(R.string.menu_to_list),
+		                   R.id.session_to_list, false));
+		tiles.add(menuTile(popup, R.drawable.icon_menu_disconnect,
+		                   getString(R.string.menu_disconnect), R.id.session_disconnect, false));
 
-		// Too tall for the screen (a phone in landscape): two columns, and if even that
-		// does not fit, scroll.
+		// one row when it fits (landscape), otherwise rows of four
 		View root = findViewById(R.id.session_root_view);
-		int maxHeight = root.getHeight() - dp(16);
-		int maxWidth = root.getWidth() - dp(16);
-		list.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-		View content = list;
-		if (list.getMeasuredHeight() > maxHeight)
+		int available = root.getWidth() - dp(24);
+		int columns = available >= dp(8 * 84 + 14) ? 8 : 4;
+		int tileWidth = Math.min(dp(96), (available - dp(14)) / columns);
+		LinearLayout dock = new LinearLayout(this);
+		dock.setOrientation(LinearLayout.VERTICAL);
+		GradientDrawable bg = new GradientDrawable();
+		bg.setColor(0xFF0B1326);
+		bg.setCornerRadius(dp(26));
+		dock.setBackground(bg);
+		dock.setPadding(dp(7), dp(7), dp(7), dp(7));
+		for (int start = 0; start < tiles.size(); start += columns)
 		{
-			LinearLayout columns = twoColumns(list);
-			columns.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-			if (columns.getMeasuredWidth() <= maxWidth)
-				content = columns;
-			else
-				content = unwrapColumns(columns);
+			LinearLayout row = new LinearLayout(this);
+			for (View tile : tiles.subList(start, Math.min(tiles.size(), start + columns)))
+				row.addView(tile, new LinearLayout.LayoutParams(tileWidth, dp(72)));
+			dock.addView(row);
 		}
 		android.widget.ScrollView scroll = new android.widget.ScrollView(this);
-		scroll.setBackground(bg);
-		scroll.setPadding(dp(6), dp(6), dp(6), dp(6));
-		scroll.setClipToPadding(false);
-		scroll.setVerticalScrollBarEnabled(true);
-		scroll.addView(content);
-		scroll.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-		int pw = scroll.getMeasuredWidth();
-		int ph = Math.min(scroll.getMeasuredHeight(), maxHeight);
+		scroll.addView(dock);
+		dock.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
 		popup.setContentView(scroll);
-		popup.setWidth(pw);
-		popup.setHeight(ph);
+		popup.setWidth(dock.getMeasuredWidth());
 
-		// place it beside the button, flipping to whichever side has room
-		int[] loc = new int[2];
-		anchor.getLocationInWindow(loc);
-		int x = loc[0] - pw - dp(8);
-		if (x < dp(8))
-			x = loc[0] + anchor.getWidth() + dp(8);
-		int y = loc[1] + anchor.getHeight() / 2 - ph / 2;
-		y = Math.max(dp(8), Math.min(y, root.getHeight() - ph - dp(8)));
+		// above the key panel (and the keyboard under it) when that is shown
+		int limit = getMenuButtonBottomLimit();
+		int height = Math.min(dock.getMeasuredHeight(), Math.max(dp(80), limit - dp(16)));
+		popup.setHeight(height);
+		int[] rootAt = new int[2];
+		root.getLocationInWindow(rootAt);
+		int y = rootAt[1] + Math.max(dp(8), limit - height - dp(16));
+		int x = rootAt[0] + (root.getWidth() - dock.getMeasuredWidth()) / 2;
 		popup.showAtLocation(root, Gravity.NO_GRAVITY, x, y);
 	}
 
-	/** Moves the rows of [list] into two side-by-side columns (first half left). */
-	private LinearLayout twoColumns(LinearLayout list)
+	private View menuTile(PopupWindow popup, int iconRes, String label, int itemId, boolean on)
 	{
-		LinearLayout columns = new LinearLayout(this);
-		columns.setOrientation(LinearLayout.HORIZONTAL);
-		LinearLayout left = new LinearLayout(this);
-		left.setOrientation(LinearLayout.VERTICAL);
-		LinearLayout right = new LinearLayout(this);
-		right.setOrientation(LinearLayout.VERTICAL);
-		int count = list.getChildCount();
-		int half = (count + 1) / 2;
-		java.util.List<View> rows = new java.util.ArrayList<>();
-		for (int i = 0; i < count; i++)
-			rows.add(list.getChildAt(i));
-		list.removeAllViews();
-		for (int i = 0; i < rows.size(); i++)
-			(i < half ? left : right)
-			    .addView(rows.get(i), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-			                                                        ViewGroup.LayoutParams.WRAP_CONTENT));
-		columns.addView(left);
-		columns.addView(right);
-		return columns;
-	}
-
-	/** Back to one column (for a screen too narrow for two). */
-	private View unwrapColumns(LinearLayout columns)
-	{
-		LinearLayout list = new LinearLayout(this);
-		list.setOrientation(LinearLayout.VERTICAL);
-		java.util.List<View> rows = new java.util.ArrayList<>();
-		for (int c = 0; c < columns.getChildCount(); c++)
-		{
-			LinearLayout column = (LinearLayout)columns.getChildAt(c);
-			for (int i = 0; i < column.getChildCount(); i++)
-				rows.add(column.getChildAt(i));
-			column.removeAllViews();
-		}
-		for (View row : rows)
-			list.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-			                                                ViewGroup.LayoutParams.WRAP_CONTENT));
-		return list;
-	}
-
-	private void addSessionMenuRow(LinearLayout list, PopupWindow popup, int iconRes,
-	                               String label, int itemId)
-	{
-		LinearLayout row = new LinearLayout(this);
-		row.setOrientation(LinearLayout.HORIZONTAL);
-		row.setGravity(Gravity.CENTER_VERTICAL);
-		row.setPadding(dp(12), dp(10), dp(20), dp(10));
-		TypedValue ripple = new TypedValue();
-		getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
-		row.setBackgroundResource(ripple.resourceId);
+		boolean leave = itemId == R.id.session_disconnect;
+		int color = leave ? 0xFFB52A35 : on ? 0xFF7FD3C4 : 0x00000000;
+		int ink = on ? 0xFF0B1326 : 0xFFEEF3FB;
+		LinearLayout tile = new LinearLayout(this);
+		tile.setOrientation(LinearLayout.VERTICAL);
+		tile.setGravity(Gravity.CENTER);
+		tile.setPadding(dp(4), dp(6), dp(4), dp(6));
+		GradientDrawable shape = new GradientDrawable();
+		shape.setColor(color);
+		shape.setCornerRadius(dp(19));
+		GradientDrawable mask = new GradientDrawable();
+		mask.setColor(Color.WHITE);
+		mask.setCornerRadius(dp(19));
+		tile.setBackground(new android.graphics.drawable.RippleDrawable(
+		    ColorStateList.valueOf(0x40FFFFFF), shape, mask));
 
 		ImageView icon = new ImageView(this);
 		icon.setImageResource(iconRes);
-		ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(Color.WHITE));
-		row.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
+		ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(ink));
+		tile.addView(icon, new LinearLayout.LayoutParams(dp(22), dp(22)));
 
 		TextView text = new TextView(this);
 		text.setText(label);
-		text.setTextColor(Color.WHITE);
-		text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+		text.setTextColor(ink);
+		text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+		text.setGravity(Gravity.CENTER);
+		text.setMaxLines(2);
+		text.setEllipsize(android.text.TextUtils.TruncateAt.END);
 		LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
-		    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-		tlp.setMarginStart(dp(14));
-		row.addView(text, tlp);
+		    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+		tlp.topMargin = dp(4);
+		tile.addView(text, tlp);
 
-		row.setOnClickListener(v -> {
+		tile.setSelected(on);
+		tile.setOnClickListener(v -> {
 			popup.dismiss();
 			// run after the popup has released window focus (the keyboard needs it)
 			sessionView.post(() -> handleSessionMenuItem(itemId));
 		});
-		list.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-		                                                ViewGroup.LayoutParams.WRAP_CONTENT));
+		return tile;
 	}
 
 	@Override public void onWindowFocusChanged(boolean hasFocus)

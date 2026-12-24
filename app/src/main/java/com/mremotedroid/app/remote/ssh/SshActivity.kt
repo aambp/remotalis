@@ -36,6 +36,7 @@ import com.freerdp.freerdpcore.presentation.KeyPanel.Key
 import com.mremotedroid.app.R
 import com.mremotedroid.app.data.db.NodeEntity
 import com.mremotedroid.app.data.settings.SnippetStore
+import com.mremotedroid.app.launch.EmbeddedRdpLauncher
 import com.mremotedroid.app.remote.SessionUi
 import com.mremotedroid.app.remote.StickyModifiers
 import com.mremotedroid.app.remote.RemoteSessions
@@ -132,8 +133,10 @@ class SshActivity : ComponentActivity() {
     private fun buildLayout(): View {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.BLACK)
+            setBackgroundColor(BACKGROUND)
         }
+        val header = buildHeader()
+        root.addView(header)
         terminalView = TerminalView(this, null).apply {
             setTerminalViewClient(viewClient)
             isFocusable = true
@@ -161,9 +164,52 @@ class SshActivity : ComponentActivity() {
             val ime = insets.isVisible(WindowInsetsCompat.Type.ime())
             if (ime && !imeShown) keyPanel.setExpanded(false)
             imeShown = ime
+            // with the keyboard, every line counts
+            header.visibility = if (ime) View.GONE else View.VISIBLE
             WindowInsetsCompat.CONSUMED
         }
         return root
+    }
+
+    /** The server's name, the way back to the list and its files. */
+    private fun buildHeader(): View {
+        fun button(icon: Int, label: Int, onClick: () -> Unit) = android.widget.ImageButton(this).apply {
+            setImageResource(icon)
+            contentDescription = getString(label)
+            isFocusable = false
+            setPadding(dp(11), dp(11), dp(11), dp(11))
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            background = android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x40FFFFFF),
+                android.graphics.drawable.GradientDrawable().apply {
+                    setColor(0xFF1D2A48.toInt())
+                    cornerRadius = dp(16).toFloat()
+                }, null
+            )
+            setOnClickListener { onClick() }
+        }
+        return LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            addView(button(CoreR.drawable.ic_session_list, R.string.action_to_list) { moveTaskToBack(true) }, LinearLayout.LayoutParams(dp(46), dp(46)))
+            addView(
+                android.widget.TextView(this@SshActivity).apply {
+                    text = session?.title
+                    setTextColor(0xFFEEF3FB.toInt())
+                    textSize = 17f
+                    typeface = resources.getFont(R.font.instrument_sans)
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = dp(12)
+                    marginEnd = dp(12)
+                }
+            )
+            addView(button(R.drawable.ic_files, R.string.sheet_files) {
+                session?.origin?.let { (node, login) -> EmbeddedRdpLauncher.openFiles(this@SshActivity, node, login) }
+            }, LinearLayout.LayoutParams(dp(46), dp(46)))
+        }
     }
 
     private fun buildKeys(): KeyPanel {
@@ -407,6 +453,7 @@ class SshActivity : ComponentActivity() {
     }
 
     private companion object {
+        val BACKGROUND = 0xFF0B1326.toInt()
         const val ACTION_SNIPPETS = KeyPanel.ACTION_CUSTOM
         const val PREF_TEXT_SIZE = "text_size"
     }
