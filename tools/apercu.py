@@ -32,9 +32,13 @@ def nodes():
 def find(label, timeout=20, part=False):
     end = time.time() + timeout
     while time.time() < end:
-        for t, d, c, b in nodes():
+        ns = nodes()
+        for t, d, c, b in ns:
             if label in (t, d) or (part and (label in t or label in d)):
                 return b
+        if any(t == "Wait" for t, *_ in ns):
+            b = next(b for t, _, _, b in ns if t == "Wait")
+            sh(f"input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}")
         time.sleep(1)
     print("NOT FOUND:", label, "| on screen:", [t or d for t, d, _, _ in nodes() if t or d][:40], flush=True)
     return None
@@ -61,6 +65,11 @@ def type_into(label, text):
         time.sleep(1)
 
 
+# the emulator's own launcher may be too slow and ask to be closed
+sh("settings put global hide_error_dialogs 1")
+time.sleep(20)
+sh("input keyevent HOME")
+time.sleep(5)
 sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
 sh(f"cmd locale set-app-locales {PKG} --locales fr")
 # sessions are kept out of pictures by default: allow them here

@@ -22,6 +22,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
       - name: SDK, NDK, CMake
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
@@ -57,3 +58,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "v1.0.$VC" out/Remotalis.apk --title "Remotalis 1.0.$VC" --notes "$(git log -1 --format=%s)"
+      # one trial APK, always the latest, while the app is not signed yet
+      - name: Trial release
+        if: env.KEYSTORE_B64 == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete essai --yes --cleanup-tag || true
+          gh release create essai out/Remotalis-essai.apk --prerelease --target "$GITHUB_SHA" --title "Essai $VC" --notes "$(git log -1 --format=%s)"

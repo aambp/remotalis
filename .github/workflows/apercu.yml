@@ -12,13 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
       - name: Prepare
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -45,12 +46,19 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
+          cores: 4
+          ram-size: 4096M
           script: |
             mkdir -p apercu
             adb install app/build/outputs/apk/debug/app-x86_64-debug.apk
             python3 tools/apercu.py
-      - uses: actions/upload-artifact@v4
+      # test data only; the branch holds just the latest pictures
+      - name: Keep the pictures
         if: always()
-        with:
-          name: apercu
-          path: apercu/
+        run: |
+          cd apercu
+          git init -q -b apercu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Apercu de ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apercu
