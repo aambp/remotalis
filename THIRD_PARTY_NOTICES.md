@@ -1,6 +1,10 @@
 # Third-party software
 
-mRemoteDroid includes the following third-party components. Full license texts are in
+Remotalis is a modified version, by AMN CONSEIL, of [mRemoteDroid](https://github.com/stepanovmaxim/mRemoteDroid) 1.9.0
+(commit 3fc6aab) by Maxim Stepanov, Apache License 2.0. The changes are listed in the README and
+the commit history.
+
+It includes the following third-party components. Full license texts are in
 [`app/src/main/assets/licenses/`](app/src/main/assets/licenses/) and are also shown in the
 app under **Menu → About → Open-source licenses**.
 
@@ -13,13 +17,12 @@ app under **Menu → About → Open-source licenses**.
 | Termux [terminal-emulator and terminal-view](https://github.com/termux/termux-app) (based on Android Terminal Emulator) | `terminal/` (copied sources; the local pty was replaced by a transport for SSH, see `TerminalSession.java`) | Jack Palevich, Fredrik Fornwall and Termux contributors | Apache License 2.0 |
 | [JSch](https://github.com/mwiede/jsch) 2.28 (mwiede fork), including JZlib and jBCrypt | Gradle dependency | 2002-2015 Atsuhiko Yamanaka, JCraft, Inc.; Matthias Wiedemann and contributors | BSD-style licenses |
 | [Bouncy Castle](https://www.bouncycastle.org/) bcprov 1.87 | Gradle dependency | The Legion of the Bouncy Castle Inc. | MIT License |
-| [Google Play In-App Review](https://developer.android.com/guide/playcore/in-app-review) (review-ktx 2.0) | Gradle dependency; only shows Google Play's rating dialog | Google LLC | [Play Core SDK Terms of Service](https://developer.android.com/guide/playcore/license) (not open source) |
 | Android Jetpack: AndroidX, Jetpack Compose, Room, Navigation, Biometric, AppCompat, Material 3, Material Icons | Gradle dependencies | The Android Open Source Project | Apache License 2.0 |
 | Kotlin standard library, kotlinx.coroutines | Gradle dependencies | JetBrains s.r.o. and Kotlin contributors | Apache License 2.0 |
 
 ## Modified MPL-2.0 files
 
-The FreeRDP Android client files under `freeRDPCore/` were modified for mRemoteDroid
+The FreeRDP Android client files under `freeRDPCore/` were modified for mRemoteDroid, then for Remotalis
 (session window, input, keyboard, multiple sessions, keep-alive service and more). As
 required by the Mozilla Public License 2.0, they keep their original license headers and
 their source code is available in this repository. New files added to `freeRDPCore/`
@@ -27,7 +30,7 @@ by this project are marked as such in their headers or commit history.
 
 ## mRemoteNG
 
-mRemoteDroid is an independent project. It is **not affiliated with or endorsed by** the
+Remotalis is an independent project. It is **not affiliated with or endorsed by** the
 [mRemoteNG](https://github.com/mRemoteNG/mRemoteNG) project, and it contains **no code
 from mRemoteNG** (mRemoteNG is licensed under GPL-2.0). The import and export features
 read and write the `confCons.xml` file format used by mRemoteNG solely for
