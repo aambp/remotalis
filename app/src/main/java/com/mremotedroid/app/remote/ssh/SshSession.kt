@@ -38,6 +38,9 @@ class SshSession(
     @Volatile private var forwarder: Forwarder? = null
     @Volatile private var closed = false
 
+    /** Typed into the shell as soon as it is open. */
+    var input: ByteArray? = null
+
     @Volatile private var columns = 80
     @Volatile private var rows = 24
     private val sizeKnown = CountDownLatch(1)
@@ -94,14 +97,18 @@ class SshSession(
             sizeKnown.await(2, TimeUnit.SECONDS)
             val shell = s.openChannel("shell") as ChannelShell
             shell.setPtyType("xterm-256color", columns, rows, 0, 0)
-            val input = shell.inputStream
+            val received = shell.inputStream
             output = shell.outputStream
             shell.connect(SshConnect.CONNECT_TIMEOUT_MS)
             channel = shell
+            input?.let {
+                output?.write(it)
+                output?.flush()
+            }
 
             val buffer = ByteArray(16 * 1024)
             while (true) {
-                val n = input.read(buffer)
+                val n = received.read(buffer)
                 if (n < 0) break
                 terminal.feed(buffer, 0, n)
             }

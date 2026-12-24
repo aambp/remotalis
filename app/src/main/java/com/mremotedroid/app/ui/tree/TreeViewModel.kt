@@ -93,8 +93,9 @@ class TreeViewModel(
     val credentials: StateFlow<List<CredentialEntity>> =
         repo.observeCredentials().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val recent: StateFlow<List<NodeEntity>> =
-        repo.observeRecent(RECENT_IN_LIST).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    /** Every folder and connection, also those in collapsed folders. */
+    val all: StateFlow<List<NodeEntity>> =
+        repo.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     /** A confCons.xml waiting for its file password. */
     private val _pendingConfCons = MutableStateFlow<ByteArray?>(null)
@@ -328,7 +329,6 @@ class TreeViewModel(
     }
 
     private companion object {
-        const val RECENT_IN_LIST = 3
         const val RECENT_SHORTCUTS = 4
         const val MAX_IMPORT_BYTES = 8 * 1024 * 1024
         const val WAKE_RECHECK_MS = 30_000L

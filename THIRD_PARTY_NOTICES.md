@@ -18,6 +18,7 @@ app under **Menu → About → Open-source licenses**.
 | [JSch](https://github.com/mwiede/jsch) 2.28 (mwiede fork), including JZlib and jBCrypt | Gradle dependency | 2002-2015 Atsuhiko Yamanaka, JCraft, Inc.; Matthias Wiedemann and contributors | BSD-style licenses |
 | [Bouncy Castle](https://www.bouncycastle.org/) bcprov 1.87 | Gradle dependency | The Legion of the Bouncy Castle Inc. | MIT License |
 | Android Jetpack: AndroidX, Jetpack Compose, Room, Navigation, Biometric, AppCompat, Material 3, Material Icons | Gradle dependencies | The Android Open Source Project | Apache License 2.0 |
+| [Instrument Sans](https://github.com/Instrument/instrument-sans) | `app/src/main/res/font` | 2022 The Instrument Sans Project Authors | SIL Open Font License 1.1 |
 | Kotlin standard library, kotlinx.coroutines | Gradle dependencies | JetBrains s.r.o. and Kotlin contributors | Apache License 2.0 |
 
 ## Modified MPL-2.0 files

@@ -108,6 +108,12 @@ private val components = listOf(
         "licenses/apache-2.0.txt"
     ),
     Component(
+        "Instrument Sans",
+        "Copyright © 2022 The Instrument Sans Project Authors",
+        "SIL Open Font License 1.1",
+        "licenses/instrument-sans-ofl.txt"
+    ),
+    Component(
         "Kotlin, kotlinx.coroutines",
         "Copyright © JetBrains s.r.o. and Kotlin Programming Language contributors",
         "Apache License 2.0",

@@ -73,10 +73,10 @@ android {
     // Split the APK per ABI so each download only carries one architecture's
     // native FreeRDP libs (the universal APK bundles both and is ~2x larger).
     androidResources {
-        // UI languages: English (default), Russian, German, Spanish, French, Italian,
-        // Chinese. Drops other locales pulled in by libraries so the UI is never
+        // UI languages: English (default) and French. The other translations of
+        // mRemoteDroid are kept in res/ but lack the texts of the new screens. Drops other locales pulled in by libraries so the UI is never
         // half-translated; Android 13+ also lists these in the per-app language setting.
-        localeFilters += listOf("en", "ru", "de", "es", "fr", "it", "zh")
+        localeFilters += listOf("en", "fr")
         generateLocaleConfig = true
     }
 

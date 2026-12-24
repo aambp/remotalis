@@ -53,7 +53,12 @@ object EmbeddedRdpLauncher {
         val privateKey: String? = null,
         /** SSH server to reach the connection through; null = direct. */
         val tunnel: SshTarget? = null
-    )
+    ) {
+        /** Typed into the terminal once an SSH session is there; only once, not on reconnecting. */
+        @Volatile var input: ByteArray? = null
+
+        fun takeInput(): ByteArray? = input.also { input = null }
+    }
 
     private fun activityFor(node: NodeEntity): Class<*>? = when (node.protocol) {
         Protocol.SSH.name -> SshActivity::class.java

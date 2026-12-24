@@ -112,6 +112,7 @@ class SshActivity : ComponentActivity() {
             client = sessionClient
         )
         s.origin = node to login
+        s.input = login.takeInput()
         RemoteSessions.register(this, s, RemoteSessions.intent(this, SshActivity::class.java, tag))
         return s
     }

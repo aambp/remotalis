@@ -11,6 +11,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.fragment.app.FragmentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -21,6 +23,10 @@ import com.mremotedroid.app.data.repo.ConnectionRepository
 import com.mremotedroid.app.launch.ConnectionShortcuts
 import com.mremotedroid.app.data.settings.AppSettings
 import com.mremotedroid.app.ui.about.AboutScreen
+import com.mremotedroid.app.ui.add.AddScreen
+import com.mremotedroid.app.ui.add.AddViewModel
+import com.mremotedroid.app.ui.health.HealthScreen
+import com.mremotedroid.app.ui.health.HealthViewModel
 import com.mremotedroid.app.ui.credentials.CredentialsScreen
 import com.mremotedroid.app.ui.credentials.CredentialsViewModel
 import com.mremotedroid.app.ui.edit.EditConnectionScreen
@@ -112,6 +118,8 @@ private fun AppNav(
             val vm: TreeViewModel = viewModel(factory = TreeViewModel.Factory(repo, settings))
             ConnectionTreeScreen(
                 vm = vm,
+                onAdd = { nav.navigate("add") },
+                onHealth = { token -> nav.navigate("health/$token") },
                 onAddConnection = { parentId ->
                     nav.navigate("edit?parentId=${parentId ?: ""}")
                 },
@@ -124,6 +132,23 @@ private fun AppNav(
                 onAbout = { nav.navigate("about") },
                 incomingIntent = incomingIntent
             )
+        }
+        composable("add") { entry ->
+            // the list's own view model, so that it reports what an import did
+            val list = remember(entry) { nav.getBackStackEntry("tree") }
+            val tree: TreeViewModel = viewModel(list, factory = TreeViewModel.Factory(repo, settings))
+            val vm: AddViewModel = viewModel(factory = AddViewModel.Factory(repo))
+            AddScreen(
+                vm, tree,
+                onManual = { nav.navigate("edit?parentId=") { popUpTo("tree") } },
+                onBack = { nav.popBackStack("tree", inclusive = false) }
+            )
+        }
+        composable("health/{token}") { entry ->
+            val vm: HealthViewModel = viewModel(
+                factory = HealthViewModel.Factory(LocalContext.current, entry.arguments?.getString("token"))
+            )
+            HealthScreen(vm, onBack = { nav.popBackStack("tree", inclusive = false) })
         }
         composable("credentials") {
             val vm: CredentialsViewModel = viewModel(factory = CredentialsViewModel.Factory(repo))

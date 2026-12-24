@@ -26,23 +26,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.AddToHomeScreen
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.AlertDialog
@@ -51,7 +45,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -60,7 +53,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,11 +65,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.filled.MonitorHeart
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
+import com.freerdp.freerdpcore.application.GlobalApp
+import com.mremotedroid.app.data.settings.HealthStore
+import com.mremotedroid.app.data.settings.Snippet
+import com.mremotedroid.app.data.settings.SnippetStore
+import com.mremotedroid.app.remote.RemoteSessions
+import com.mremotedroid.app.remote.ssh.SshSession
+import com.mremotedroid.app.ui.theme.SquareButton
+import kotlinx.coroutines.delay
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mremotedroid.app.data.db.NodeEntity
 import com.mremotedroid.app.data.model.Protocol
-import androidx.compose.material3.Button
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.mremotedroid.app.data.db.CredentialEntity
@@ -88,12 +96,7 @@ import com.mremotedroid.app.launch.SharedFiles
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import com.mremotedroid.app.launch.EmbeddedRdpLauncher
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.Color
 import com.mremotedroid.app.security.BiometricGate
-import com.mremotedroid.app.launch.Reachability
 import com.mremotedroid.app.data.importer.MRemoteNgCrypto
 import com.mremotedroid.app.launch.RdpTunnelStart
 import com.mremotedroid.app.remote.SessionUi
@@ -103,12 +106,13 @@ import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConnectionTreeScreen(
     vm: TreeViewModel,
+    onAdd: () -> Unit,
+    onHealth: (token: String) -> Unit,
     onAddConnection: (parentId: String?) -> Unit,
     onEditConnection: (nodeId: String) -> Unit,
     onCredentials: () -> Unit,
@@ -125,12 +129,18 @@ fun ConnectionTreeScreen(
     val query by vm.query.collectAsStateWithLifecycle()
     val sort by vm.sort.collectAsStateWithLifecycle()
     val openSessions by ActiveSessions.nodeIds.collectAsStateWithLifecycle()
-    val recent by vm.recent.collectAsStateWithLifecycle()
+    val all by vm.all.collectAsStateWithLifecycle()
+    val snippets by remember { SnippetStore.get(context).snippets }.collectAsStateWithLifecycle()
+    val disks by remember { HealthStore.get(context).disks }.collectAsStateWithLifecycle()
     val credentials by vm.credentials.collectAsStateWithLifecycle()
     val pendingConfCons by vm.pendingConfCons.collectAsStateWithLifecycle()
     val incoming by incomingIntent.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
+    var filter by rememberSaveable { mutableStateOf(HomeFilter.ALL) }
+    var sheetFor by rememberSaveable { mutableStateOf<String?>(null) }
+    var sending by remember { mutableStateOf<Snippet?>(null) }
+    var deleting by remember { mutableStateOf<NodeEntity?>(null) }
     var overflowOpen by remember { mutableStateOf(false) }
     var sortMenuOpen by remember { mutableStateOf(false) }
     var showFolderDialog by remember { mutableStateOf(false) }
@@ -189,17 +199,23 @@ fun ConnectionTreeScreen(
     }
 
     // Sessions always run in the embedded FreeRDP engine.
-    fun connect(node: NodeEntity, login: ResolvedLogin) {
-        when (val res = EmbeddedRdpLauncher.launch(context, node, vm.decrypted(login))) {
+    fun connect(node: NodeEntity, login: ResolvedLogin, input: ByteArray?) {
+        val decrypted = vm.decrypted(login).also { it.input = input }
+        when (val res = EmbeddedRdpLauncher.launch(context, node, decrypted)) {
             is EmbeddedRdpLauncher.Result.Error -> Toast.makeText(context, res.message, Toast.LENGTH_LONG).show()
             is EmbeddedRdpLauncher.Result.Tunnel -> tunnelStart = res.start
             EmbeddedRdpLauncher.Result.Ok -> vm.markConnected(context, node)
         }
     }
 
-    fun connectWithGate(node: NodeEntity) {
+    /** [input] is typed into the terminal of an SSH session once it is there. */
+    fun connectWithGate(node: NodeEntity, input: ByteArray? = null) {
         // an open session needs no password: just switch to its window
-        if (EmbeddedRdpLauncher.reopen(context, node)) return
+        if (EmbeddedRdpLauncher.reopen(context, node)) {
+            val terminal = (RemoteSessions.find(ActiveSessions.tagFor(node.id)) as? SshSession)?.terminal
+            if (input != null) terminal?.write(input, 0, input.size)
+            return
+        }
         scope.launch {
             val login = vm.loginFor(node)
             if (vm.needsUnlock(login) && activity != null) {
@@ -207,11 +223,11 @@ fun ConnectionTreeScreen(
                     activity = activity,
                     title = resources.getString(R.string.unlock_title),
                     subtitle = node.name,
-                    onSuccess = { vm.markUnlocked(); connect(node, login) },
+                    onSuccess = { vm.markUnlocked(); connect(node, login, input) },
                     onFailure = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
                 )
             } else {
-                connect(node, login)
+                connect(node, login, input)
             }
         }
     }
@@ -282,170 +298,290 @@ fun ConnectionTreeScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
-                actions = {
-                    Box {
-                        IconButton(onClick = { sortMenuOpen = true }) {
-                            Icon(Icons.Default.SortByAlpha, contentDescription = stringResource(R.string.cd_sort))
-                        }
-                        DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
-                            SortMode.entries.forEach { mode ->
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(mode.labelRes)) },
-                                    trailingIcon = {
-                                        if (mode == sort) Icon(Icons.Default.Check, null)
-                                    },
-                                    onClick = { vm.setSort(mode); sortMenuOpen = false }
-                                )
-                            }
-                        }
-                    }
-                    Box {
-                        IconButton(onClick = { overflowOpen = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.cd_menu))
-                        }
-                        DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_new_folder)) },
-                                leadingIcon = { Icon(Icons.Default.CreateNewFolder, null) },
-                                onClick = { overflowOpen = false; showFolderDialog = true }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_import)) },
-                                leadingIcon = { Icon(Icons.Default.Upload, null) },
-                                onClick = { overflowOpen = false; openDocuments.launch(arrayOf("*/*")) }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_export)) },
-                                leadingIcon = { Icon(Icons.Default.Download, null) },
-                                onClick = { overflowOpen = false; unlockForExport { showExportDialog = true } }
-                            )
-                            HorizontalDivider()
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.credentials_title)) },
-                                leadingIcon = { Icon(Icons.Default.Key, null) },
-                                onClick = { overflowOpen = false; onCredentials() }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.snippets_title)) },
-                                leadingIcon = { Icon(Icons.Default.Terminal, null) },
-                                onClick = { overflowOpen = false; onSnippets() }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_shared_folder)) },
-                                leadingIcon = { Icon(Icons.Default.Folder, null) },
-                                onClick = { overflowOpen = false; openSharedFolder() }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.settings_title)) },
-                                leadingIcon = { Icon(Icons.Default.Settings, null) },
-                                onClick = { overflowOpen = false; onSettings() }
-                            )
-                            HorizontalDivider()
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_about)) },
-                                leadingIcon = { Icon(Icons.Default.Info, null) },
-                                onClick = { overflowOpen = false; onAbout() }
-                            )
-                        }
-                    }
-                }
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { onAddConnection(null) }) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_add_connection))
+    fun openHealth(node: NodeEntity) {
+        scope.launch {
+            val login = vm.loginFor(node)
+            val open = { onHealth(RemoteSessions.putPending(node, vm.decrypted(login))) }
+            if (vm.needsUnlock(login) && activity != null) {
+                BiometricGate.authenticate(
+                    activity = activity,
+                    title = resources.getString(R.string.unlock_title),
+                    subtitle = node.name,
+                    onSuccess = { vm.markUnlocked(); open() },
+                    onFailure = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+                )
+            } else {
+                open()
             }
         }
-    ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = vm::setQuery,
-                singleLine = true,
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { vm.setQuery("") }) {
-                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_clear))
-                        }
-                    }
-                },
-                placeholder = { Text(stringResource(R.string.search_hint)) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
-            )
+    }
 
-            if (rows.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        if (query.isBlank())
-                            stringResource(R.string.empty_list)
-                        else stringResource(R.string.nothing_found),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
+    val sections = remember(rows, all, filter, query, reachable, openSessions) {
+        val shown = if (filter == HomeFilter.ALL || query.isNotBlank()) rows
+        // a filter looks into collapsed folders too
+        else all.filter { it.nodeType == NodeEntity.TYPE_CONNECTION }.sortedBy { it.name.lowercase() }.map { TreeRow(it, 0, false) }
+        Section.of(shown).map { sec ->
+            sec.copy(machines = sec.machines.filter { filter.accepts(it, reachable[it.id], it.id in openSessions) })
+        }
+    }
+    val commands = remember(query, snippets) {
+        val q = query.trim()
+        if (q.length < 2) emptyList() else snippets.filter { it.name.contains(q, true) || it.command.contains(q, true) }
+    }
+    val open = remember(all, openSessions) { all.filter { it.id in openSessions } }
+    val warning = remember(all, disks) {
+        all.filter { (disks[it.id] ?: 0) >= HealthStore.WARN_PERCENT }.maxByOrNull { disks.getValue(it.id) }
+    }
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(openSessions) {
+        while (true) {
+            now = System.currentTimeMillis()
+            delay(20_000)
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            Row(
+                Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Logo()
+                Text(
+                    stringResource(R.string.app_name), Modifier.weight(1f).padding(start = 12.dp),
+                    style = MaterialTheme.typography.headlineSmall
+                )
+            Box {
+                IconButton(onClick = { sortMenuOpen = true }) {
+                    Icon(Icons.Default.SortByAlpha, contentDescription = stringResource(R.string.cd_sort))
                 }
-            } else {
-                LazyColumn(Modifier.fillMaxSize()) {
-                    if (query.isBlank() && rows.size > RECENT_MIN_ROWS && recent.isNotEmpty()) {
-                        item(key = "recent-header") {
-                            Text(
-                                stringResource(R.string.section_recent),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 2.dp)
-                            )
-                        }
-                        items(recent, key = { "recent-${it.id}" }) { node ->
-                            TreeRowItem(
-                                node = node,
-                                depth = 0,
-                                hasChildren = false,
-                                sessionOpen = node.id in openSessions,
-                                onToggle = {},
-                                onOpen = { connectWithGate(node) },
-                                onEdit = { onEditConnection(node.id) },
-                                onDelete = { vm.delete(node) },
-                                onMove = { moving = node },
-                                onAddShortcut = { addShortcut(node) },
-                                reach = reachable[node.id].takeIf { showReachability },
-                                tunnelName = node.sshTunnelId?.let(names::get),
-                                onWake = { wake(node) },
-                                onFiles = { openFiles(node) }
-                            )
-                        }
-                        item(key = "recent-divider") { HorizontalDivider() }
-                    }
-                    items(rows, key = { it.node.id }) { row ->
-                        TreeRowItem(
-                            node = row.node,
-                            depth = row.depth,
-                            hasChildren = row.hasChildren,
-                            sessionOpen = row.node.id in openSessions,
-                            onToggle = { vm.toggleExpand(row.node) },
-                            onOpen = {
-                                if (row.node.nodeType == NodeEntity.TYPE_CONNECTION) connectWithGate(row.node)
-                                else vm.toggleExpand(row.node)
+                DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+                    SortMode.entries.forEach { mode ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(mode.labelRes)) },
+                            trailingIcon = {
+                                if (mode == sort) Icon(Icons.Default.Check, null)
                             },
-                            onEdit = { onEditConnection(row.node.id) },
-                            onDelete = { vm.delete(row.node) },
-                            onMove = { moving = row.node },
-                            onRename = { renaming = row.node },
-                            onNewFolder = { newFolderIn = row.node },
-                            onAddHere = { onAddConnection(row.node.id) },
-                            onFolderLogin = { folderLoginFor = row.node },
-                            onAddShortcut = { addShortcut(row.node) },
-                            reach = reachable[row.node.id].takeIf { showReachability },
-                            tunnelName = row.node.sshTunnelId?.let(names::get),
-                            onWake = { wake(row.node) },
-                            onFiles = { openFiles(row.node) }
+                            onClick = { vm.setSort(mode); sortMenuOpen = false }
                         )
                     }
                 }
             }
+            Box {
+                IconButton(onClick = { overflowOpen = true }) {
+                    Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.cd_menu))
+                }
+                DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.menu_new_folder)) },
+                        leadingIcon = { Icon(Icons.Default.CreateNewFolder, null) },
+                        onClick = { overflowOpen = false; showFolderDialog = true }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.menu_import)) },
+                        leadingIcon = { Icon(Icons.Default.Upload, null) },
+                        onClick = { overflowOpen = false; openDocuments.launch(arrayOf("*/*")) }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.menu_export)) },
+                        leadingIcon = { Icon(Icons.Default.Download, null) },
+                        onClick = { overflowOpen = false; unlockForExport { showExportDialog = true } }
+                    )
+                    HorizontalDivider()
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.credentials_title)) },
+                        leadingIcon = { Icon(Icons.Default.Key, null) },
+                        onClick = { overflowOpen = false; onCredentials() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.snippets_title)) },
+                        leadingIcon = { Icon(Icons.Default.Terminal, null) },
+                        onClick = { overflowOpen = false; onSnippets() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.menu_shared_folder)) },
+                        leadingIcon = { Icon(Icons.Default.Folder, null) },
+                        onClick = { overflowOpen = false; openSharedFolder() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.settings_title)) },
+                        leadingIcon = { Icon(Icons.Default.Settings, null) },
+                        onClick = { overflowOpen = false; onSettings() }
+                    )
+                    HorizontalDivider()
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.menu_about)) },
+                        leadingIcon = { Icon(Icons.Default.Info, null) },
+                        onClick = { overflowOpen = false; onAbout() }
+                    )
+                }
+            }
+                SquareButton(
+                    Icons.Default.Add, stringResource(R.string.cd_add_connection), onAdd, Modifier.padding(start = 4.dp),
+                    color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            }
+        },
+        bottomBar = { HomeBar(onTools = onSnippets, onSettings = onSettings) }
+    ) { padding ->
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 8.dp)
+        ) {
+            item(key = "search") { SearchField(query, vm::setQuery, Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) }
+            if (query.isBlank()) {
+                if (warning != null) item(key = "warning") {
+                    AlertStrip(
+                        stringResource(R.string.home_disk_warning, warning.name, disks[warning.id] ?: 0),
+                        onClick = { openHealth(warning) },
+                        modifier = Modifier.animateItem().padding(horizontal = 20.dp, vertical = 6.dp)
+                    )
+                }
+                if (open.isNotEmpty()) item(key = "sessions") {
+                    Column(Modifier.animateItem()) {
+                        Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.home_sessions), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                stringResource(R.string.home_sessions_count, open.size, GlobalApp.MAX_SESSIONS),
+                                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            items(open, key = { it.id }) { node ->
+                                val since = ActiveSessions.startedAt(node.id) ?: now
+                                SessionCard(node, ((now - since) / 60_000).toInt().coerceAtLeast(0)) { connectWithGate(node) }
+                            }
+                        }
+                    }
+                }
+                if (all.isNotEmpty()) item(key = "filters") {
+                    Box(Modifier.padding(top = 14.dp, bottom = 4.dp)) { FilterChips(filter, showReachability) { filter = it } }
+                }
+            }
+            if (commands.isNotEmpty()) {
+                item(key = "commands") { GroupTitle(stringResource(R.string.snippets_title)) }
+                items(commands, key = { "command-${it.id}" }) { c -> CommandRow(c.name, c.command) { sending = c } }
+            }
+            sections.forEach { section ->
+                val folder = section.folder
+                if (folder != null && (filter == HomeFilter.ALL || section.machines.isNotEmpty())) {
+                    item(key = folder.node.id) {
+                        FolderHeader(
+                            folder, all.count { it.parentId == folder.node.id && it.nodeType == NodeEntity.TYPE_CONNECTION },
+                            onToggle = { vm.toggleExpand(folder.node) },
+                            menu = {
+                                FolderMenu(
+                                    folder.node,
+                                    onAddHere = { onAddConnection(folder.node.id) },
+                                    onNewFolder = { newFolderIn = folder.node },
+                                    onRename = { renaming = folder.node },
+                                    onFolderLogin = { folderLoginFor = folder.node },
+                                    onMove = { moving = folder.node },
+                                    onDelete = { deleting = folder.node }
+                                )
+                            },
+                            modifier = Modifier.animateItem()
+                        )
+                    }
+                } else if (folder == null && section.machines.isNotEmpty()) {
+                    item(key = "no-folder") { Spacer(Modifier.height(10.dp)) }
+                }
+                itemsIndexed(section.machines, key = { _, n -> n.id }) { i, node ->
+                    MachineRow(
+                        node, node.id in openSessions, reachable[node.id].takeIf { showReachability },
+                        first = i == 0, last = i == section.machines.lastIndex,
+                        onClick = { sheetFor = node.id },
+                        onLongClick = { connectWithGate(node) },
+                        modifier = Modifier.animateItem()
+                    )
+                }
+            }
+            if (commands.isEmpty() && sections.all { it.machines.isEmpty() && (it.folder == null || filter != HomeFilter.ALL) }) item(key = "empty") {
+                Text(
+                    stringResource(if (all.isEmpty()) R.string.home_empty else R.string.nothing_found),
+                    Modifier.fillMaxWidth().padding(horizontal = 40.dp, vertical = 48.dp),
+                    style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
+    }
+
+    all.find { it.id == sheetFor }?.let { node ->
+        var username by remember(node) { mutableStateOf<String?>(null) }
+        LaunchedEffect(node) { username = vm.loginFor(node).username }
+        val ssh = node.protocol == Protocol.SSH.name
+        // SSH cannot even start without a user name
+        val incomplete = ssh && username?.isBlank() == true
+        fun then(action: () -> Unit): () -> Unit = {
+            sheetFor = null
+            action()
+        }
+        fun login(action: () -> Unit) = then {
+            if (incomplete) {
+                Toast.makeText(context, R.string.sheet_user_needed, Toast.LENGTH_LONG).show()
+                onEditConnection(node.id)
+            } else action()
+        }
+        MachineSheet(
+            node, node.id in openSessions, reachable[node.id].takeIf { showReachability }, username,
+            node.sshTunnelId?.let(names::get),
+            actions = buildList {
+                if (ssh) {
+                    add(SheetAction(Icons.Default.FolderShared, R.string.sheet_files, login { openFiles(node) }))
+                    add(SheetAction(Icons.Default.MonitorHeart, R.string.sheet_health, login { openHealth(node) }))
+                }
+                if (node.macAddress.isNotBlank()) add(SheetAction(Icons.Default.PowerSettingsNew, R.string.sheet_wake, then { wake(node) }))
+                add(SheetAction(Icons.Default.Edit, R.string.action_edit, then { onEditConnection(node.id) }))
+                add(SheetAction(Icons.AutoMirrored.Filled.AddToHomeScreen, R.string.sheet_shortcut, then { addShortcut(node) }))
+                add(SheetAction(Icons.AutoMirrored.Filled.DriveFileMove, R.string.sheet_move, then { moving = node }))
+                add(SheetAction(Icons.Default.Delete, R.string.action_delete, then { deleting = node }))
+            },
+            onOpen = login { connectWithGate(node) },
+            onDismiss = { sheetFor = null }
+        )
+    }
+
+    sending?.let { snippet ->
+        val servers = all.filter { it.protocol == Protocol.SSH.name && it.nodeType == NodeEntity.TYPE_CONNECTION }.sortedBy { it.name.lowercase() }
+        AlertDialog(
+            onDismissRequest = { sending = null },
+            title = { Text(stringResource(R.string.command_send_title, snippet.name)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    if (servers.isEmpty()) Text(stringResource(R.string.command_no_server))
+                    servers.forEach { server ->
+                        Text(
+                            server.name,
+                            Modifier.fillMaxWidth().clickable {
+                                sending = null
+                                connectWithGate(server, SnippetStore.keystrokes(snippet))
+                            }.padding(vertical = 14.dp),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { sending = null }) { Text(stringResource(R.string.action_cancel)) } }
+        )
+    }
+
+    deleting?.let { node ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(stringResource(R.string.delete_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        if (node.nodeType == NodeEntity.TYPE_FOLDER) R.string.delete_folder_message else R.string.delete_connection_message,
+                        node.name
+                    )
+                )
+            },
+            confirmButton = { TextButton(onClick = { deleting = null; vm.delete(node) }) { Text(stringResource(R.string.action_delete)) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.action_cancel)) } }
+        )
     }
 
     if (showFolderDialog) {
@@ -574,12 +710,6 @@ fun ConnectionTreeScreen(
     }
 }
 
-private val SessionOpenColor = Color(0xFF2E7D32)
-private val ReachableColor = Color(0xFF43A047)
-
-/** The recent section only helps when the list is longer than a screenful of glances. */
-private const val RECENT_MIN_ROWS = 5
-
 private fun TreeMessage.toText(context: Context): String = when (this) {
     is TreeMessage.ImportError -> context.getString(R.string.msg_import_error, detail.orEmpty())
     is TreeMessage.ExportError -> context.getString(R.string.msg_export_error, detail.orEmpty())
@@ -600,191 +730,39 @@ private fun TreeMessage.toText(context: Context): String = when (this) {
 }
 
 @Composable
-private fun TreeRowItem(
+private fun GroupTitle(text: String) = Text(
+    text, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 6.dp),
+    style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+)
+
+@Composable
+private fun FolderMenu(
     node: NodeEntity,
-    depth: Int,
-    hasChildren: Boolean,
-    sessionOpen: Boolean,
-    onToggle: () -> Unit,
-    onOpen: () -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-    onAddShortcut: () -> Unit,
+    onAddHere: () -> Unit,
+    onNewFolder: () -> Unit,
+    onRename: () -> Unit,
+    onFolderLogin: () -> Unit,
     onMove: () -> Unit,
-    onRename: () -> Unit = {},
-    onNewFolder: () -> Unit = {},
-    onAddHere: () -> Unit = {},
-    onFolderLogin: () -> Unit = {},
-    reach: Reachability.Status? = null,
-    tunnelName: String? = null,
-    onWake: () -> Unit = {},
-    onFiles: () -> Unit = {}
-) {
-    val isFolder = node.nodeType == NodeEntity.TYPE_FOLDER
-    var menuOpen by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
+    onDelete: () -> Unit
+) = Box {
+    var open by remember(node.id) { mutableStateOf(false) }
 
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onOpen)
-            .padding(vertical = 10.dp)
-            .padding(start = (12 + depth * 20).dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (isFolder) {
-            Icon(
-                if (node.expanded) Icons.Default.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp).clickable(onClick = onToggle)
-            )
-            Spacer(Modifier.width(4.dp))
-            Icon(
-                if (node.expanded) Icons.Default.FolderOpen else Icons.Default.Folder,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary
-            )
-        } else {
-            Spacer(Modifier.width(24.dp))
-            Box {
-                Icon(
-                    Icons.Default.Computer,
-                    contentDescription = null,
-                    tint = if (sessionOpen) SessionOpenColor else MaterialTheme.colorScheme.primary
-                )
-                if (sessionOpen) {
-                    Box(
-                        Modifier
-                            .align(Alignment.BottomEnd)
-                            .size(10.dp)
-                            .background(SessionOpenColor, CircleShape)
-                            .border(1.5.dp, MaterialTheme.colorScheme.surface, CircleShape)
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(node.name, style = MaterialTheme.typography.bodyLarge)
-            if (!isFolder) {
-                val proto = runCatching { Protocol.valueOf(node.protocol) }.getOrDefault(Protocol.RDP)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (reach != null) {
-                        val (color, label) = when (reach) {
-                            Reachability.Status.UP -> ReachableColor to R.string.reach_up
-                            Reachability.Status.DOWN -> MaterialTheme.colorScheme.error to R.string.reach_down
-                            Reachability.Status.CHECKING -> MaterialTheme.colorScheme.outlineVariant to R.string.reach_checking
-                        }
-                        val description = stringResource(label)
-                        Box(
-                            Modifier
-                                .size(8.dp)
-                                .background(color, CircleShape)
-                                .semantics { contentDescription = description }
-                        )
-                        Spacer(Modifier.width(6.dp))
-                    }
-                    Text(
-                        buildString {
-                            append(proto.displayName).append("  ").append(node.hostname).append(':').append(node.port)
-                            if (tunnelName != null) append("  ").append(stringResource(R.string.via_tunnel, tunnelName))
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                if (sessionOpen) {
-                    Text(
-                        stringResource(R.string.session_open_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = SessionOpenColor
-                    )
-                }
-            }
-        }
-        Box {
-            IconButton(onClick = { menuOpen = true }) {
-                Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.cd_actions))
-            }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                if (isFolder) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.action_add_here)) },
-                        leadingIcon = { Icon(Icons.Default.Add, null) },
-                        onClick = { menuOpen = false; onAddHere() }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.folder_new_inside)) },
-                        leadingIcon = { Icon(Icons.Default.CreateNewFolder, null) },
-                        onClick = { menuOpen = false; onNewFolder() }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.sftp_rename)) },
-                        leadingIcon = { Icon(Icons.Default.Edit, null) },
-                        onClick = { menuOpen = false; onRename() }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.folder_login)) },
-                        leadingIcon = { Icon(Icons.Default.Key, null) },
-                        onClick = { menuOpen = false; onFolderLogin() }
-                    )
-                } else {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.action_edit)) },
-                        leadingIcon = { Icon(Icons.Default.Edit, null) },
-                        onClick = { menuOpen = false; onEdit() }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.action_add_shortcut)) },
-                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.AddToHomeScreen, null) },
-                        onClick = { menuOpen = false; onAddShortcut() }
-                    )
-                    if (node.protocol == Protocol.SSH.name) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.action_files)) },
-                            leadingIcon = { Icon(Icons.Default.FolderShared, null) },
-                            onClick = { menuOpen = false; onFiles() }
-                        )
-                    }
-                    if (node.macAddress.isNotBlank()) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.action_wake)) },
-                            leadingIcon = { Icon(Icons.Default.PowerSettingsNew, null) },
-                            onClick = { menuOpen = false; onWake() }
-                        )
-                    }
-                }
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_move)) },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.DriveFileMove, null) },
-                    onClick = { menuOpen = false; onMove() }
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_delete)) },
-                    leadingIcon = { Icon(Icons.Default.Delete, null) },
-                    onClick = { menuOpen = false; confirmDelete = true }
-                )
-            }
-        }
+    @Composable
+    fun Item(label: Int, icon: ImageVector, action: () -> Unit) = DropdownMenuItem(
+        text = { Text(stringResource(label)) },
+        leadingIcon = { Icon(icon, null) },
+        onClick = { open = false; action() }
+    )
+    IconButton(onClick = { open = true }) {
+        Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.cd_actions), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-
-    if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.delete_title)) },
-            text = {
-                Text(
-                    if (isFolder) stringResource(R.string.delete_folder_message, node.name)
-                    else stringResource(R.string.delete_connection_message, node.name)
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { confirmDelete = false; onDelete() }) { Text(stringResource(R.string.action_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) }
-            }
-        )
+    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        Item(R.string.action_add_here, Icons.Default.Add, onAddHere)
+        Item(R.string.folder_new_inside, Icons.Default.CreateNewFolder, onNewFolder)
+        Item(R.string.sftp_rename, Icons.Default.Edit, onRename)
+        Item(R.string.folder_login, Icons.Default.Key, onFolderLogin)
+        Item(R.string.action_move, Icons.AutoMirrored.Filled.DriveFileMove, onMove)
+        Item(R.string.action_delete, Icons.Default.Delete, onDelete)
     }
 }
 

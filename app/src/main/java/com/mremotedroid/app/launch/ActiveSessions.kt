@@ -20,6 +20,11 @@ object ActiveSessions {
     private val _nodeIds = MutableStateFlow<Set<String>>(emptySet())
     val nodeIds: StateFlow<Set<String>> = _nodeIds.asStateFlow()
 
+    private val started = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /** When the open session of a connection was started, in epoch millis. */
+    fun startedAt(nodeId: String): Long? = started[nodeId]
+
     fun init() {
         GlobalApp.addSessionListener { refresh() }
         RemoteSessions.addListener { refresh() }
@@ -36,9 +41,12 @@ object ActiveSessions {
 
     private fun refresh() {
         val tags = GlobalApp.getSessions().mapNotNull { it.tag } + RemoteSessions.all().map { it.tag }
-        _nodeIds.value = tags.mapNotNull { tag ->
+        val ids = tags.mapNotNull { tag ->
             val uri = Uri.parse(tag)
             if (uri.scheme == SCHEME && uri.authority == HOST) uri.lastPathSegment else null
         }.toSet()
+        started.keys.retainAll(ids)
+        ids.forEach { started.putIfAbsent(it, System.currentTimeMillis()) }
+        _nodeIds.value = ids
     }
 }
