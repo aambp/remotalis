@@ -18,11 +18,11 @@
     <string name="menu_edit">"Éditer"</string>
     <string name="menu_delete">"Supprimer"</string>
     <!-- Session menu items -->
-    <string name="menu_sys_keyboard">"Clavier"</string>
-    <string name="menu_ext_keyboard">"Touches de fonction"</string>
+    <string name="menu_sys_keyboard">Clavier</string>
+    <string name="menu_ext_keyboard">Touches</string>
     <string name="menu_touch_pointer">"Pointeur tactile"</string>
     <string name="menu_home">"Accueil"</string>
-    <string name="menu_disconnect">"Se déconnecter"</string>
+    <string name="menu_disconnect">Quitter</string>
     <!-- List section headers -->
     <string name="section_bookmarks">"Connexions manuelles"</string>
     <string name="section_active_sessions">"Sessions actives"</string>

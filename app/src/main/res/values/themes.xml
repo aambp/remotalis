@@ -1,5 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Base theme; Compose drives the actual colors. Uses Material3 DayNight. -->
-    <style name="Theme.MRemoteDroid" parent="android:Theme.Material.Light.NoActionBar" />
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Compose draws the screens; this is for the window behind them and the plain dialogs
+         of the session windows (server keys, certificates, passwords). -->
+    <style name="Theme.MRemoteDroid" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F2F5F9</item>
+        <item name="android:colorAccent">#22407F</item>
+        <item name="android:alertDialogTheme">@style/Dialog.Remotalis</item>
+    </style>
+
+    <style name="Dialog.Remotalis" parent="android:Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#22407F</item>
+        <item name="android:colorBackgroundFloating">#FFFFFF</item>
+        <item name="android:textColorPrimary">#15254A</item>
+        <item name="android:textColorSecondary">#56637D</item>
+        <item name="android:fontFamily">@font/instrument_sans</item>
+        <item name="android:dialogCornerRadius" tools:targetApi="28">28dp</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/DialogButton.Remotalis</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/DialogButton.Remotalis</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/DialogButton.Remotalis</item>
+    </style>
+
+    <style name="DialogButton.Remotalis" parent="android:Widget.Material.Light.Button.Borderless.Colored">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">#22407F</item>
+    </style>
 </resources>

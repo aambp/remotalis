@@ -6,9 +6,9 @@
     <item name="session_to_list" type="id" />
     <item name="session_scale" type="id" />
     <string name="session_menu">Session menu</string>
-    <string name="menu_mouse_pointer_on">Show mouse pointer</string>
-    <string name="menu_mouse_pointer_off">Hide mouse pointer</string>
-    <string name="menu_fit_screen">Fit to screen</string>
+    <string name="menu_mouse_pointer_on">Touchpad</string>
+    <string name="menu_mouse_pointer_off">Touchpad</string>
+    <string name="menu_fit_screen">Fit</string>
     <string name="menu_rotation_auto">Rotation: auto</string>
     <string name="menu_rotation_landscape">Rotation: landscape</string>
     <string name="menu_rotation_portrait">Rotation: portrait</string>
@@ -18,7 +18,7 @@
     <string name="session_notification_title_many">Connected sessions: %1$d</string>
     <string name="menu_scale_auto">Scale: auto</string>
     <string name="menu_scale_value">Scale: %1$d%%</string>
-    <string name="menu_to_list">Connection list</string>
+    <string name="menu_to_list">Machines</string>
     <string name="session_notification_text">The session stays connected in the background. Tap to return.</string>
     <string name="session_reconnecting">Connection lost. Reconnecting…</string>
     <string name="cert_new_title">Unverified certificate</string>

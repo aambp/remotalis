@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- mRemoteDroid: session screen strings missing from the upstream FreeRDP translation -->
 <resources>
-    <string name="menu_fit_screen">Ajuster à l\'écran</string>
-    <string name="menu_mouse_pointer_on">Afficher le pointeur de la souris</string>
-    <string name="menu_mouse_pointer_off">Masquer le pointeur de la souris</string>
+    <string name="menu_fit_screen">Ajuster</string>
+    <string name="menu_mouse_pointer_on">Pavé tactile</string>
+    <string name="menu_mouse_pointer_off">Pavé tactile</string>
     <string name="menu_rotation_auto">Rotation : auto</string>
     <string name="menu_rotation_landscape">Rotation : paysage</string>
     <string name="menu_rotation_portrait">Rotation : portrait</string>
-    <string name="menu_to_list">Liste des connexions</string>
+    <string name="menu_to_list">Machines</string>
     <string name="session_menu">Menu de la session</string>
     <string name="session_connection_lost">La connexion au serveur a été perdue</string>
     <string name="session_notification_channel">Session RDP active</string>

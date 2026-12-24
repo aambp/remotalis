@@ -34,7 +34,7 @@ def find(label, timeout=20, part=False):
     while time.time() < end:
         ns = nodes()
         for t, d, c, b in ns:
-            if label in (t, d) or (part and (label in t or label in d)):
+            if label in (t, d) or (part and (label.lower() in t.lower() or label.lower() in d.lower())):
                 return b
         if any(t == "Wait" for t, *_ in ns):
             b = next(b for t, _, _, b in ns if t == "Wait")
@@ -122,6 +122,12 @@ time.sleep(6)
 shot("10-bureau")
 tap("Menu de la session", timeout=6) or tap("Menu de session", timeout=4) or tap("Menu", timeout=4, part=True)
 shot("11-bureau-menu")
+sh("input keyevent BACK")
+sh("settings put system accelerometer_rotation 0")
+sh("settings put system user_rotation 1")
+time.sleep(4)
+tap("Menu de la session", timeout=6)
+shot("12-bureau-paysage")
 log = adb("logcat", "-d", "-s", "AndroidRuntime:E")
 crashed = "FATAL EXCEPTION" in log
 print(log if crashed else "no crash")
