@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <application
+        android:name=".MRemoteApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MRemoteDroid">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.MRemoteDroid">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/x-rdp" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.rdp" />
+                <data android:pathPattern=".*\\.rdg" />
+            </intent-filter>
+        </activity>
+
+        <!-- SFTP file browser: config changes are handled in place so transfers survive rotation -->
+        <activity
+            android:name=".remote.ssh.SftpActivity"
+            android:autoRemoveFromRecents="true"
+            android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|density|screenLayout|navigation|uiMode"
+            android:documentLaunchMode="intoExisting"
+            android:exported="false"
+            android:persistableMode="persistNever"
+            android:theme="@style/Theme.MRemoteDroid"
+            android:windowSoftInputMode="adjustResize" />
+        <!-- SSH and VNC windows: like RDP sessions, each in its own task / Recents card -->
+        <activity
+            android:name=".remote.ssh.SshActivity"
+            android:autoRemoveFromRecents="true"
+            android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|density|screenLayout|navigation"
+            android:documentLaunchMode="intoExisting"
+            android:exported="false"
+            android:persistableMode="persistNever"
+            android:theme="@style/Theme.MRemoteDroid"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
+            android:name=".remote.vnc.VncActivity"
+            android:autoRemoveFromRecents="true"
+            android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|density|screenLayout|navigation"
+            android:documentLaunchMode="intoExisting"
+            android:exported="false"
+            android:persistableMode="persistNever"
+            android:theme="@style/Theme.MRemoteDroid"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <provider
+            android:name=".launch.SharedFilesProvider"
+            android:authorities="${applicationId}.shared"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+    </application>
+
+</manifest>

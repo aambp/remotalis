@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- mRemoteDroid: session screen strings missing from the upstream FreeRDP translation -->
+<resources>
+    <string name="cancel">Annulla</string>
+    <string name="yes">Sì</string>
+    <string name="no">No</string>
+    <string name="dlg_dont_show_again">Non chiedere più</string>
+    <string name="dlg_msg_connecting">Connessione in corso…</string>
+    <string name="dlg_msg_verify_certificate">Impossibile verificare l\'identità del computer remoto. Vuoi connetterti comunque?</string>
+    <string name="dlg_title_credentials">Inserisci le tue credenziali</string>
+    <string name="dlg_title_verify_certificate">Verifica certificato</string>
+    <string name="error_connection_failure">Impossibile stabilire la connessione con il server.</string>
+    <string name="info_capabilities_changed">Le impostazioni dello schermo sono state sostituite con quelle supportate dal server.</string>
+    <string name="menu_disconnect">Disconnetti</string>
+    <string name="menu_ext_keyboard">Tasti funzione</string>
+    <string name="menu_sys_keyboard">Tastiera</string>
+    <string name="menu_fit_screen">Adatta allo schermo</string>
+    <string name="menu_mouse_pointer_on">Mostra puntatore del mouse</string>
+    <string name="menu_mouse_pointer_off">Nascondi puntatore del mouse</string>
+    <string name="menu_rotation_auto">Rotazione: automatica</string>
+    <string name="menu_rotation_landscape">Rotazione: orizzontale</string>
+    <string name="menu_rotation_portrait">Rotazione: verticale</string>
+    <string name="menu_to_list">Elenco connessioni</string>
+    <string name="session_menu">Menu della sessione</string>
+    <string name="session_connection_lost">La connessione al server è stata persa</string>
+    <string name="session_notification_channel">Sessione RDP attiva</string>
+    <string name="session_notification_title">Connesso: %1$s</string>
+    <string name="session_notification_title_many">Sessioni aperte: %1$d</string>
+    <string name="session_notification_text">La sessione resta connessa in background. Tocca per tornare.</string>
+    <string name="settings_domain">Dominio</string>
+    <string name="settings_password">Password</string>
+    <string name="settings_username">Nome utente</string>
+    <string name="menu_scale_auto">Scala: automatica</string>
+    <string name="menu_scale_value">Scala: %1$d%%</string>
+    <string name="session_reconnecting">Connessione persa. Riconnessione…</string>
+    <string name="cert_new_title">Certificato non verificato</string>
+    <string name="cert_changed_title">Il certificato è cambiato</string>
+    <string name="cert_new_message">Impossibile verificare l\'identità di %1$s: il certificato è autofirmato o proviene da un\'autorità sconosciuta. È normale per i server Windows di una rete aziendale.</string>
+    <string name="cert_changed_message">%1$s ha ora un certificato diverso da quello che avevi accettato. Windows rinnova il proprio certificato circa ogni sei mesi, quindi spesso è innocuo, ma può anche significare che qualcuno intercetta la connessione.</string>
+    <string name="cert_details">Rilasciato a: %1$s\nRilasciato da: %2$s\nValido fino al: %3$s</string>
+    <string name="cert_settings_hint">Puoi disattivare questo controllo nelle impostazioni dell\'app.</string>
+    <string name="cert_always">Accetta sempre</string>
+    <string name="cert_once">Solo questa volta</string>
+</resources>

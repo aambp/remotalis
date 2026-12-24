@@ -1,0 +1,24 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+app/build/
+
+# Signing — never commit the release key or its passwords
+keystore.properties
+/keystore/
+*.jks
+*.keystore
+
+# adb bugreport dumps
+bugreport-*.zip
+
+# Kotlin compiler daemon state/logs
+.kotlin/
+dist/

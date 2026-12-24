@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- mRemoteDroid additions for the floating session menu -->
+<resources>
+    <item name="session_fit_screen" type="id" />
+    <item name="session_orientation" type="id" />
+    <item name="session_to_list" type="id" />
+    <item name="session_scale" type="id" />
+    <string name="session_menu">Session menu</string>
+    <string name="menu_mouse_pointer_on">Show mouse pointer</string>
+    <string name="menu_mouse_pointer_off">Hide mouse pointer</string>
+    <string name="menu_fit_screen">Fit to screen</string>
+    <string name="menu_rotation_auto">Rotation: auto</string>
+    <string name="menu_rotation_landscape">Rotation: landscape</string>
+    <string name="menu_rotation_portrait">Rotation: portrait</string>
+    <string name="session_connection_lost">Connection to the server was lost</string>
+    <string name="session_notification_channel">Active RDP session</string>
+    <string name="session_notification_title">Connected: %1$s</string>
+    <string name="session_notification_title_many">Connected sessions: %1$d</string>
+    <string name="menu_scale_auto">Scale: auto</string>
+    <string name="menu_scale_value">Scale: %1$d%%</string>
+    <string name="menu_to_list">Connection list</string>
+    <string name="session_notification_text">The session stays connected in the background. Tap to return.</string>
+    <string name="session_reconnecting">Connection lost. Reconnecting…</string>
+    <string name="cert_new_title">Unverified certificate</string>
+    <string name="cert_changed_title">The certificate has changed</string>
+    <string name="cert_new_message">The identity of %1$s can\'t be verified: its certificate is self-signed or comes from an unknown authority. That is usual for Windows servers inside a company network.</string>
+    <string name="cert_changed_message">%1$s now has a different certificate than the one you trusted. Windows renews its own certificate about every six months, so this is often harmless, but it can also mean that someone is intercepting the connection.</string>
+    <string name="cert_details">Issued to: %1$s\nIssued by: %2$s\nValid until: %3$s</string>
+    <string name="cert_settings_hint">You can turn this check off in the app settings.</string>
+    <string name="cert_always">Always trust</string>
+    <string name="cert_once">Only this time</string>
+</resources>

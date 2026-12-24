@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- mRemoteDroid: session screen strings missing from the upstream FreeRDP translation -->
+<resources>
+    <string name="menu_fit_screen">Ajustar a la pantalla</string>
+    <string name="menu_mouse_pointer_on">Mostrar puntero del ratón</string>
+    <string name="menu_mouse_pointer_off">Ocultar puntero del ratón</string>
+    <string name="menu_rotation_auto">Rotación: automática</string>
+    <string name="menu_rotation_landscape">Rotación: horizontal</string>
+    <string name="menu_rotation_portrait">Rotación: vertical</string>
+    <string name="menu_to_list">Lista de conexiones</string>
+    <string name="session_menu">Menú de la sesión</string>
+    <string name="session_connection_lost">Se perdió la conexión con el servidor</string>
+    <string name="session_notification_channel">Sesión RDP activa</string>
+    <string name="session_notification_title">Conectado: %1$s</string>
+    <string name="session_notification_title_many">Sesiones abiertas: %1$d</string>
+    <string name="session_notification_text">La sesión sigue conectada en segundo plano. Toca para volver.</string>
+    <string name="menu_scale_auto">Escala: automática</string>
+    <string name="menu_scale_value">Escala: %1$d%%</string>
+    <string name="session_reconnecting">Conexión perdida. Reconectando…</string>
+    <string name="cert_new_title">Certificado sin verificar</string>
+    <string name="cert_changed_title">El certificado ha cambiado</string>
+    <string name="cert_new_message">No se puede verificar la identidad de %1$s: su certificado es autofirmado o procede de una entidad desconocida. Es habitual en servidores Windows de una red de empresa.</string>
+    <string name="cert_changed_message">%1$s tiene ahora un certificado distinto del que aceptaste. Windows renueva su propio certificado cada seis meses aproximadamente, así que suele ser inofensivo, pero también puede significar que alguien intercepta la conexión.</string>
+    <string name="cert_details">Emitido para: %1$s\nEmitido por: %2$s\nVálido hasta: %3$s</string>
+    <string name="cert_settings_hint">Puedes desactivar esta comprobación en los ajustes de la aplicación.</string>
+    <string name="cert_always">Confiar siempre</string>
+    <string name="cert_once">Solo esta vez</string>
+</resources>

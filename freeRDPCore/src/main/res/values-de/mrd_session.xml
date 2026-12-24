@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- mRemoteDroid: session screen strings missing from the upstream FreeRDP translation -->
+<resources>
+    <string name="menu_fit_screen">An Bildschirm anpassen</string>
+    <string name="menu_mouse_pointer_on">Mauszeiger anzeigen</string>
+    <string name="menu_mouse_pointer_off">Mauszeiger ausblenden</string>
+    <string name="menu_rotation_auto">Drehung: automatisch</string>
+    <string name="menu_rotation_landscape">Drehung: Querformat</string>
+    <string name="menu_rotation_portrait">Drehung: Hochformat</string>
+    <string name="menu_to_list">Zur Verbindungsliste</string>
+    <string name="session_menu">Sitzungsmenü</string>
+    <string name="session_connection_lost">Die Verbindung zum Server wurde unterbrochen</string>
+    <string name="session_notification_channel">Aktive RDP-Sitzung</string>
+    <string name="session_notification_title">Verbunden: %1$s</string>
+    <string name="session_notification_title_many">Offene Sitzungen: %1$d</string>
+    <string name="session_notification_text">Die Sitzung bleibt im Hintergrund verbunden. Zum Zurückkehren tippen.</string>
+    <string name="menu_scale_auto">Skalierung: automatisch</string>
+    <string name="menu_scale_value">Skalierung: %1$d%%</string>
+    <string name="session_reconnecting">Verbindung unterbrochen. Wird wiederhergestellt…</string>
+    <string name="cert_new_title">Zertifikat nicht überprüfbar</string>
+    <string name="cert_changed_title">Das Zertifikat hat sich geändert</string>
+    <string name="cert_new_message">Die Identität von %1$s lässt sich nicht überprüfen: Das Zertifikat ist selbstsigniert oder stammt von einer unbekannten Stelle. Bei Windows-Servern im Firmennetz ist das üblich.</string>
+    <string name="cert_changed_message">%1$s hat jetzt ein anderes Zertifikat als das, dem du vertraut hast. Windows erneuert sein eigenes Zertifikat etwa alle sechs Monate, oft ist das also harmlos. Es kann aber auch bedeuten, dass jemand die Verbindung abfängt.</string>
+    <string name="cert_details">Ausgestellt für: %1$s\nAusgestellt von: %2$s\nGültig bis: %3$s</string>
+    <string name="cert_settings_hint">Diese Prüfung lässt sich in den App-Einstellungen abschalten.</string>
+    <string name="cert_always">Immer vertrauen</string>
+    <string name="cert_once">Nur dieses Mal</string>
+</resources>

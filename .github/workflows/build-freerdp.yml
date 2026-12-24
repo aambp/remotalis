@@ -1,0 +1,133 @@
+name: Build FreeRDP Android libs
+
+# Cross-compiles the native FreeRDP/WinPR/OpenSSL/cJSON libraries for Android on a
+# real Linux runner (the build scripts assume POSIX, which is why we don't build
+# them on the Windows dev machine). The resulting jniLibs tree (stripped .so files +
+# headers) is uploaded as an artifact to be vendored into the freeRDPCore module.
+
+on:
+  workflow_dispatch:
+    inputs:
+      freerdp_tag:
+        description: "FreeRDP git tag"
+        default: "3.35.0"
+        required: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - abi: arm64-v8a
+            openssl_target: android-arm64
+          - abi: x86_64
+            openssl_target: android-x86_64
+    env:
+      # r28+ links 16 KB-aligned ELF segments by default (Google Play requires
+      # 16 KB page size support for apps targeting Android 15+).
+      NDK_VERSION: "28.2.13676358"
+      API_LEVEL: "26"
+      OPENSSL_VERSION: "3.5.10"
+      OPENSSL_SHA256: "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03"
+      CJSON_VERSION: "1.7.19"
+      CJSON_SHA256: "7fa616e3046edfa7a28a32d5f9eacfd23f92900fe1f8ccd988c1662f30454562"
+    steps:
+      - name: Install host build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build git perl pkg-config
+
+      - name: Install NDK (preinstalled SDK)
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "ndk;${NDK_VERSION}"
+          NDK="$ANDROID_HOME/ndk/${NDK_VERSION}"
+          test -d "$NDK"
+          {
+            echo "NDK=$NDK"
+            echo "ANDROID_NDK_ROOT=$NDK"
+            echo "ANDROID_NDK_HOME=$NDK"
+            echo "NDK_BIN=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+            echo "DST=$GITHUB_WORKSPACE/jniLibs/${{ matrix.abi }}"
+          } >> "$GITHUB_ENV"
+
+      - name: Fetch sources
+        run: |
+          git clone --depth 1 --branch "${{ github.event.inputs.freerdp_tag }}" https://github.com/FreeRDP/FreeRDP.git
+          curl -fsSL -o openssl.tar.gz "https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz"
+          curl -fsSL -o cjson.tar.gz "https://github.com/DaveGamble/cJSON/archive/refs/tags/v${CJSON_VERSION}.tar.gz"
+          echo "${OPENSSL_SHA256}  openssl.tar.gz" | sha256sum -c
+          echo "${CJSON_SHA256}  cjson.tar.gz" | sha256sum -c
+          tar xzf openssl.tar.gz && tar xzf cjson.tar.gz
+          mkdir -p "$DST"
+
+      - name: Build OpenSSL
+        run: |
+          export PATH="$NDK_BIN:$PATH"
+          cd "openssl-${OPENSSL_VERSION}"
+          ./Configure ${{ matrix.openssl_target }} shared no-tests no-apps no-docs \
+            -D__ANDROID_API__=${API_LEVEL} --prefix="$DST" --libdir=. \
+            -Wl,-z,max-page-size=16384
+          make -j"$(nproc)" SHLIB_EXT=.so build_libs
+          make SHLIB_EXT=.so install_dev
+
+      - name: Build cJSON and FreeRDP (RDP core only, no media codecs)
+        run: |
+          COMMON=(-G Ninja
+            -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake"
+            -DANDROID_ABI=${{ matrix.abi }} -DANDROID_PLATFORM=android-${API_LEVEL}
+            -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
+            -DCMAKE_INSTALL_PREFIX="$DST" -DCMAKE_INSTALL_LIBDIR=.
+            -DCMAKE_PREFIX_PATH="$DST" -DCMAKE_FIND_ROOT_PATH="$DST"
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5)
+          cmake -S "cJSON-${CJSON_VERSION}" -B build-cjson "${COMMON[@]}" \
+            -DENABLE_CJSON_TEST=OFF -DENABLE_HIDDEN_SYMBOLS=OFF -DENABLE_CJSON_UNINSTALL=OFF
+          cmake --build build-cjson --target install
+          cmake -S FreeRDP -B build-freerdp "${COMMON[@]}" \
+            -DFREERDP_EXTERNAL_PATH="$GITHUB_WORKSPACE/jniLibs" \
+            -DOPENSSL_ROOT_DIR="$DST" -DOPENSSL_INCLUDE_DIR="$DST/include" \
+            -DOPENSSL_SSL_LIBRARY="$DST/libssl.so" -DOPENSSL_CRYPTO_LIBRARY="$DST/libcrypto.so" \
+            -DcJSON_DIR="$DST/cmake/cJSON" -DWITH_CJSON_REQUIRED=ON \
+            -DWITH_CLIENT_SDL=OFF -DWITH_SAMPLE=OFF -DWITH_SERVER=OFF -DWITH_MANPAGES=OFF \
+            -DWITH_SYSTEMD=OFF -DWITH_INTERNAL_RC4=ON -DWITH_INTERNAL_MD4=ON -DWITH_INTERNAL_MD5=ON \
+            -DWITH_MEDIACODEC=OFF -DWITH_FFMPEG=OFF -DWITH_SWSCALE=OFF -DWITH_OPENH264=OFF \
+            -DWITH_OPUS=OFF -DWINPR_UTILS_IMAGE_PNG=OFF -DWINPR_UTILS_IMAGE_WEBP=OFF \
+            -DWINPR_UTILS_IMAGE_JPEG=OFF -DCHANNEL_RDPECAM_CLIENT=OFF \
+            -DWITH_VERBOSE_WINPR_ASSERT=OFF
+          cmake --build build-freerdp --target install
+
+      - name: Strip and collect
+        run: |
+          mkdir -p "out/${{ matrix.abi }}"
+          for lib in libfreerdp3 libfreerdp-client3 libwinpr3 libssl libcrypto libcjson; do
+            cp -L "$DST/$lib.so" "out/${{ matrix.abi }}/$lib.so"
+            "$NDK_BIN/llvm-strip" --strip-debug "out/${{ matrix.abi }}/$lib.so"
+          done
+          cp -rL "$DST/include" "out/${{ matrix.abi }}/include"
+          ls -l "out/${{ matrix.abi }}"
+          for f in out/${{ matrix.abi }}/*.so; do
+            echo "$f"; "$NDK_BIN/llvm-readelf" -d "$f" | grep -E 'SONAME|NEEDED'
+          done
+
+      - name: Verify 16 KB page alignment
+        run: |
+          bad=0
+          for f in out/${{ matrix.abi }}/*.so; do
+            for a in $("$NDK_BIN/llvm-readelf" -lW "$f" | awk '/LOAD/{print $NF}'); do
+              if [ $((a)) -lt 16384 ]; then echo "NOT 16KB aligned: $f ($a)"; bad=1; fi
+            done
+          done
+          [ $bad -eq 0 ] && echo "all libraries 16 KB aligned"
+          exit $bad
+
+      - name: Upload jniLibs artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: freerdp-jnilibs-${{ matrix.abi }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
