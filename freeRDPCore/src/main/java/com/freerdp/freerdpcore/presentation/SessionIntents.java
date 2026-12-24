@@ -1,8 +1,10 @@
 package com.freerdp.freerdpcore.presentation;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.view.WindowManager;
 
 import com.freerdp.freerdpcore.application.GlobalApp;
 
@@ -24,6 +26,7 @@ public final class SessionIntents
 	private static final String PREF_SCALE = "desktop_scale";
 	private static final String PREF_CHECK_CERTIFICATES = "check_certificates";
 	private static final String PREF_KEEP_SCREEN_ON = "keep_screen_on";
+	private static final String PREF_HIDE_CONTENT = "hide_content";
 
 	/** Whether RDP and VNC server certificates are checked; off accepts any. */
 	public static boolean isCheckCertificates(Context context)
@@ -53,6 +56,28 @@ public final class SessionIntents
 		    .edit()
 		    .putBoolean(PREF_KEEP_SCREEN_ON, on)
 		    .apply();
+	}
+
+	/** Whether session windows are kept out of screenshots, recordings and Recents. */
+	public static boolean isHideContent(Context context)
+	{
+		return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+		    .getBoolean(PREF_HIDE_CONTENT, true);
+	}
+
+	public static void setHideContent(Context context, boolean hide)
+	{
+		context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+		    .edit()
+		    .putBoolean(PREF_HIDE_CONTENT, hide)
+		    .apply();
+	}
+
+	/** Called by every session window before it shows anything. */
+	public static void applyHideContent(Activity activity)
+	{
+		if (isHideContent(activity))
+			activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
 	}
 
 	/** The desktop scale used for every session, also changed from the session menu. */

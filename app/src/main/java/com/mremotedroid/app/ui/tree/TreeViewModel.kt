@@ -170,7 +170,6 @@ class TreeViewModel(
 
     fun markConnected(context: Context, node: NodeEntity) {
         val appContext = context.applicationContext
-        settings.countLaunch()
         viewModelScope.launch {
             repo.markConnected(node.id)
             ConnectionShortcuts.publishRecent(appContext, repo.recent(RECENT_SHORTCUTS))

@@ -9,7 +9,7 @@ import java.io.File
  * would take the all-files permission.
  */
 object SharedFiles {
-    const val DRIVE_NAME = "mRemoteDroid"
+    const val DRIVE_NAME = "Remotalis"
     const val ROOT_ID = "shared"
 
     fun authority(context: Context): String = "${context.packageName}.shared"

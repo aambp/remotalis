@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "mRemoteDroid"
+rootProject.name = "Remotalis"
 include(":app")
 include(":freeRDPCore")
 include(":terminal")

@@ -77,6 +77,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.freerdp.freerdpcore.presentation.SessionIntents
 import com.mremotedroid.app.R
 import com.mremotedroid.app.remote.RemoteSessions
 import com.mremotedroid.app.remote.SessionUi
@@ -94,6 +95,7 @@ class SftpActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SessionIntents.applyHideContent(this)
         enableEdgeToEdge()
         val pending = RemoteSessions.takePending(intent.getStringExtra(RemoteSessions.EXTRA_PENDING))
         val existing = RemoteSessions.find(intent.dataString) as? SftpSession

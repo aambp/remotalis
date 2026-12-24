@@ -64,7 +64,7 @@ public class KeyPanel extends LinearLayout
 	private static final int COLOR_TEXT = 0xFFE2E8F0;
 	private static final int COLOR_TAB_TEXT = 0xFF94A3B8;
 	private static final int COLOR_TAB_ACTIVE = 0xFF1E293B;
-	private static final int COLOR_ACCENT = 0xFF38BDF8;
+	private static final int COLOR_ACCENT = 0xFF2AA39C;
 	private static final int COLOR_ONCE = 0xFF12394F;
 	private static final int COLOR_ONCE_TEXT = 0xFF7DD3FC;
 	private static final int COLOR_LOCKED_TEXT = 0xFF082F49;

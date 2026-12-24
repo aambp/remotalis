@@ -52,6 +52,7 @@ class VncActivity : ComponentActivity(), VncView.Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SessionIntents.applyHideContent(this)
         // black window: light system bar icons
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
 

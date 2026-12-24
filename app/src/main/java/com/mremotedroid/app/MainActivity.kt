@@ -19,7 +19,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.mremotedroid.app.data.repo.ConnectionRepository
 import com.mremotedroid.app.launch.ConnectionShortcuts
-import com.mremotedroid.app.launch.ReviewPrompt
 import com.mremotedroid.app.data.settings.AppSettings
 import com.mremotedroid.app.ui.about.AboutScreen
 import com.mremotedroid.app.ui.credentials.CredentialsScreen
@@ -51,12 +50,6 @@ class MainActivity : FragmentActivity() {
 
     private lateinit var settings: AppSettings
 
-    override fun onResume() {
-        super.onResume()
-        // back in the list, typically from a session: a good moment to ask for a rating
-        ReviewPrompt.maybeAsk(this, settings)
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -70,7 +63,7 @@ class MainActivity : FragmentActivity() {
             MRemoteApp.CRASH_FILE,
             getString(R.string.crash_title),
             getString(R.string.crash_message),
-            "mRemoteDroid crash report"
+            "Remotalis crash report"
         )
         // session logs are no longer collected; drop one left by an older version
         File(filesDir, "last_session_log.txt").delete()

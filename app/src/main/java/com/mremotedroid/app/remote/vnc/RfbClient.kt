@@ -49,6 +49,9 @@ class RfbClient(
         fun acceptCertificate(chain: Array<X509Certificate>): Boolean
     }
 
+    /** The server's TLS modes are all ones Android cannot use, but it also offers others. */
+    private class TlsUnavailableException : IOException("no usable TLS mode")
+
     class CertificateRejectedException : IOException("certificate rejected")
 
     class AuthException(message: String) : IOException(message)
@@ -75,12 +78,28 @@ class RfbClient(
      * Through a tunnel, [connectHost]/[connectPort] are its local end.
      */
     fun run(connectHost: String = host, connectPort: Int = port) {
+        try {
+            try {
+                open(connectHost, connectPort, useTls = true)
+            } catch (_: TlsUnavailableException) {
+                // the choice can't be taken back within a connection: start again without TLS
+                runCatching { socket.close() }
+                open(connectHost, connectPort, useTls = false)
+            }
+            messageLoop()
+        } catch (e: OutOfMemoryError) {
+            throw IOException("not enough memory for this desktop", e)
+        }
+    }
+
+    private fun open(connectHost: String, connectPort: Int, useTls: Boolean) {
         socket = Socket()
+        if (closed) throw IOException("closed")
         socket.connect(InetSocketAddress(connectHost, connectPort), CONNECT_TIMEOUT_MS)
         socket.tcpNoDelay = true
         attachStreams()
         val version = handshakeVersion()
-        authenticate(version)
+        authenticate(version, useTls)
         // ClientInit: share the desktop with other viewers
         output.writeByte(1)
         output.flush()
@@ -88,7 +107,6 @@ class RfbClient(
         setPixelFormat()
         setEncodings()
         requestUpdate(false)
-        messageLoop()
     }
 
     private fun attachStreams() {
@@ -121,7 +139,7 @@ class RfbClient(
         return chosen
     }
 
-    private fun authenticate(version: Int) {
+    private fun authenticate(version: Int, useTls: Boolean) {
         val types: List<Int> = if (version == 3) {
             listOf(input.readInt())
         } else {
@@ -131,7 +149,9 @@ class RfbClient(
         }
         if (types.contains(0) || types.isEmpty()) throw IOException(readReason())
 
-        val type = listOf(SEC_NONE, SEC_VNC, SEC_VENCRYPT, SEC_ARD).firstOrNull { it in types }
+        // TLS first: the other types leave the whole session unencrypted
+        val usable = listOf(SEC_VENCRYPT, SEC_NONE, SEC_VNC, SEC_ARD).filter { it in types }
+        val type = usable.firstOrNull { useTls || it != SEC_VENCRYPT }
             ?: throw UnsupportedSecurityException(types)
         if (version != 3) {
             output.writeByte(type)
@@ -144,7 +164,7 @@ class RfbClient(
                 checkSecurityResult(version)
             }
             SEC_VENCRYPT -> {
-                veNCrypt()
+                veNCrypt(hasAlternative = usable.size > 1)
                 checkSecurityResult(version)
             }
             SEC_ARD -> {
@@ -186,7 +206,7 @@ class RfbClient(
         output.flush()
     }
 
-    private fun veNCrypt() {
+    private fun veNCrypt(hasAlternative: Boolean) {
         val major = input.readUnsignedByte()
         val minor = input.readUnsignedByte()
         if (major != 0 || minor < 2) throw IOException("VeNCrypt $major.$minor")
@@ -202,7 +222,7 @@ class RfbClient(
         } else {
             listOf(X509_VNC, X509_NONE, X509_PLAIN, SEC_VNC)
         }
-        val chosen = preferred.firstOrNull { it in subtypes } ?: throw UnsupportedSecurityException(subtypes)
+        val chosen = preferred.firstOrNull { it in subtypes } ?: throw if (hasAlternative) TlsUnavailableException() else UnsupportedSecurityException(subtypes)
         output.writeInt(chosen)
         output.flush()
         if (chosen != SEC_VNC && input.readUnsignedByte() != 1) throw IOException("VeNCrypt subtype refused")
@@ -221,10 +241,7 @@ class RfbClient(
         }
     }
 
-    /**
-     * Like the RDP sessions (cert=ignore), the server certificate is not verified:
-     * VNC servers almost always use self-signed certificates.
-     */
+    /** The certificate is usually self-signed, so [Listener.acceptCertificate] decides about it. */
     private fun startTls() {
         // checked after the handshake, before any login is sent
         val trustAll = object : X509TrustManager {
@@ -297,6 +314,8 @@ class RfbClient(
     private var desktopName = ""
 
     private fun resize(w: Int, h: Int, name: String = desktopName) {
+        // the server picks the size: it must not be able to exhaust the phone's memory
+        if (w.toLong() * h > MAX_PIXELS) throw IOException("desktop of ${w}x$h is too large")
         desktopName = name
         width = w
         height = h
@@ -511,10 +530,13 @@ class RfbClient(
         inflater.setInput(compressed)
         // inflate everything this rectangle produced
         var size = 0
-        val maxOut = w * h * 4 + (w / 64 + 1) * (h / 64 + 1) * 64 + 1024
-        if (zlibBuffer.size < maxOut) zlibBuffer = ByteArray(maxOut)
+        val maxOut = w * h * 4 + (w / 64 + 1) * (h / 64 + 1) * 512 + 1024
         while (true) {
-            if (size == zlibBuffer.size) zlibBuffer = zlibBuffer.copyOf(zlibBuffer.size * 2)
+            // a few compressed bytes can unpack to gigabytes: more than the pixels need is refused
+            if (size >= maxOut) throw IOException("ZRLE data too long")
+            if (size == zlibBuffer.size) {
+                zlibBuffer = zlibBuffer.copyOf(minOf(maxOut.toLong(), maxOf(64L * 1024, size * 2L)).toInt())
+            }
             val n = inflater.inflate(zlibBuffer, size, zlibBuffer.size - size)
             size += n
             if (n == 0 && (inflater.needsInput() || inflater.finished() || inflater.needsDictionary())) break
@@ -656,6 +678,8 @@ class RfbClient(
         private const val CONNECT_TIMEOUT_MS = 15_000
         private const val OPAQUE = 0xFF000000.toInt()
         private const val MAX_CLIPBOARD = 1 shl 20
+        /** An 8K desktop, or two 4K screens side by side. */
+        private const val MAX_PIXELS = 7680L * 4320
         private const val MAX_ZRLE = 64 shl 20
 
         const val SEC_NONE = 1

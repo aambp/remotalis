@@ -40,7 +40,6 @@
     <string name="menu_import">Импорт</string>
     <string name="menu_export">Экспорт confCons.xml</string>
     <string name="menu_biometric">Биометрическая защита</string>
-    <string name="menu_rate">Оценить приложение</string>
     <string name="menu_about">О приложении</string>
     <string name="search_hint">Поиск по имени, хосту, пользователю</string>
     <string name="empty_list">Подключений пока нет.\nДобавьте кнопкой + или импортируйте список через меню.</string>
@@ -56,7 +55,8 @@
     <string name="import_hint">Пароль файла mRemoteNG. По умолчанию «mR3m», если файл не защищён паролем.</string>
     <string name="import_replace">Заменить текущий список</string>
     <string name="export_title">Экспорт confCons.xml</string>
-    <string name="export_hint">Пароль для шифрования файла. «mR3m» — незащищённый файл (mRemoteNG откроет его без запроса пароля).</string>
+    <string name="export_hint">Задайте пароль файла: его запросят mRemoteNG и Remotalis.</string>
+    <string name="export_unprotected">Без пароля: любой, у кого есть файл, прочитает все пароли.</string>
     <string name="export_save_file">Сохранить файл</string>
     <string name="file_password">Пароль файла</string>
     <string name="msg_import_error">Ошибка импорта: %1$s</string>
@@ -77,7 +77,8 @@
     <string name="about_privacy">Политика конфиденциальности</string>
     <string name="about_licenses">Лицензии открытого ПО</string>
     <string name="about_tap_license">Нажмите, чтобы показать или скрыть текст лицензии.</string>
-    <string name="about_disclaimer">mRemoteDroid — независимый проект, не связанный с проектом mRemoteNG и не одобренный им. Импорт и экспорт используют формат файла confCons.xml программы mRemoteNG только для совместимости.</string>
+    <string name="about_disclaimer">Remotalis — независимый проект, не связанный с проектом mRemoteNG и не одобренный им. Импорт и экспорт используют формат файла confCons.xml программы mRemoteNG только для совместимости.</string>
+    <string name="about_origin_note">Remotalis — версия этого приложения, изменённая AMN CONSEIL.</string>
     <string name="about_mpl_note">Код Android-клиента FreeRDP в приложении изменён. Его исходный код, как и код всего приложения, доступен в репозитории.</string>
 
     <!-- 1.4.0 -->
@@ -104,7 +105,7 @@
     <string name="sound_device">На телефоне</string>
     <string name="sound_server">На сервере</string>
     <string name="field_redirect_folder">Открыть папку серверу</string>
-    <string name="hint_redirect_folder">Сервер увидит папку приложения «mRemoteDroid» как диск. Открыть её можно через меню или приложение «Файлы». Включайте только для серверов, которым доверяете.</string>
+    <string name="hint_redirect_folder">Сервер увидит папку приложения «Remotalis» как диск. Открыть её можно через меню или приложение «Файлы». Включайте только для серверов, которым доверяете.</string>
     <string name="action_add_shortcut">На рабочий стол</string>
     <string name="section_recent">Недавние</string>
     <string name="msg_connection_missing">Этого подключения больше нет.</string>
@@ -213,6 +214,8 @@
     <string name="settings_biometric_off">Отключение биометрической защиты</string>
     <string name="settings_certificates">Проверять сертификаты серверов</string>
     <string name="settings_certificates_hint">RDP и VNC: спросить о неизвестном сертификате один раз и предупредить, если он изменится. Если выключено, любой сертификат принимается без вопросов.</string>
+    <string name="settings_hide_content">Скрывать сеансы</string>
+    <string name="settings_hide_content_hint">Окна сеансов не видны на снимках экрана, в записи и в списке недавних приложений. Действует для новых сеансов.</string>
     <string name="settings_screen_on">Не выключать экран</string>
     <string name="settings_screen_on_hint">Пока открыто окно сеанса</string>
     <string name="settings_reachability_hint">Показывать в списке, какие серверы отвечают</string>
@@ -230,7 +233,7 @@
     <string name="backup_done">Резервная копия сохранена.</string>
     <string name="backup_restored">Восстановлено. Подключений и папок: %1$d.</string>
     <string name="backup_wrong_password">Неверный пароль или файл повреждён. Ничего не изменено.</string>
-    <string name="backup_not_a_backup">Это не резервная копия mRemoteDroid.</string>
+    <string name="backup_not_a_backup">Это не резервная копия Remotalis.</string>
     <string name="backup_failed">Не удалось: %1$s</string>
     <string name="folder_new_inside">Новая папка внутри</string>
     <string name="action_move">Переместить…</string>

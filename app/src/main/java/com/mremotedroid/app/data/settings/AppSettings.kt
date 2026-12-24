@@ -25,28 +25,9 @@ class AppSettings(context: Context) {
         get() = prefs.getString(KEY_SORT, "").orEmpty()
         set(value) = prefs.edit().putString(KEY_SORT, value).apply()
 
-    /** Sessions started so far, for the rating request. */
-    val launches: Int get() = prefs.getInt(KEY_LAUNCHES, 0)
-
-    fun countLaunch() {
-        val edit = prefs.edit().putInt(KEY_LAUNCHES, launches + 1)
-        if (!prefs.contains(KEY_FIRST_LAUNCH)) edit.putLong(KEY_FIRST_LAUNCH, System.currentTimeMillis())
-        edit.apply()
-    }
-
-    /** Epoch millis of the first session; 0 = none yet. */
-    val firstLaunch: Long get() = prefs.getLong(KEY_FIRST_LAUNCH, 0)
-
-    var reviewRequested: Boolean
-        get() = prefs.getBoolean(KEY_REVIEW_REQUESTED, false)
-        set(value) = prefs.edit().putBoolean(KEY_REVIEW_REQUESTED, value).apply()
-
     private companion object {
         const val KEY_BIOMETRIC_LOCK = "biometric_lock"
         const val KEY_REACHABILITY = "reachability"
         const val KEY_SORT = "sort"
-        const val KEY_LAUNCHES = "launches"
-        const val KEY_FIRST_LAUNCH = "first_launch"
-        const val KEY_REVIEW_REQUESTED = "review_requested"
     }
 }

@@ -7,17 +7,18 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val Sky = Color(0xFF38BDF8)
-private val SkyDark = Color(0xFF0EA5E9)
-private val Slate = Color(0xFF1E293B)
+// AMN Conseil
+private val Blue = Color(0xFF22407F)
+private val Teal = Color(0xFF2AA39C)
+private val TealLight = Color(0xFF7FD3C4)
 
 private val LightColors = lightColorScheme(
-    primary = SkyDark,
-    secondary = Slate
+    primary = Blue,
+    secondary = Teal
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Sky,
+    primary = TealLight,
     secondary = Color(0xFF94A3B8)
 )
 

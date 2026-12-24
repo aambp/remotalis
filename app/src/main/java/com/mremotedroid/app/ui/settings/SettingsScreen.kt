@@ -73,6 +73,7 @@ fun SettingsScreen(settings: AppSettings, repo: ConnectionRepository, onBack: ()
     var generation by remember { mutableStateOf(0) }
     var biometric by remember { mutableStateOf(settings.biometricLock) }
     var certificates by remember(generation) { mutableStateOf(SessionIntents.isCheckCertificates(context)) }
+    var hideContent by remember(generation) { mutableStateOf(SessionIntents.isHideContent(context)) }
     var screenOn by remember(generation) { mutableStateOf(SessionIntents.isKeepScreenOn(context)) }
     var reachability by remember(generation) { mutableStateOf(settings.showReachability) }
     var scale by remember(generation) { mutableStateOf(SessionIntents.getDesktopScale(context)) }
@@ -159,6 +160,10 @@ fun SettingsScreen(settings: AppSettings, repo: ConnectionRepository, onBack: ()
                 SessionIntents.setCheckCertificates(context, it)
                 certificates = it
             }
+            SwitchRow(R.string.settings_hide_content, R.string.settings_hide_content_hint, hideContent) {
+                SessionIntents.setHideContent(context, it)
+                hideContent = it
+            }
             HorizontalDivider()
 
             Section(R.string.settings_sessions)
@@ -197,7 +202,7 @@ fun SettingsScreen(settings: AppSettings, repo: ConnectionRepository, onBack: ()
         BackupPasswordDialog(create = true, onDismiss = { createDialog = false }) {
             password = it
             createDialog = false
-            createFile.launch("mRemoteDroid-${LocalDate.now()}.mrdbackup")
+            createFile.launch("Remotalis-${LocalDate.now()}.mrdbackup")
         }
     }
     if (restoreDialog) {

@@ -40,7 +40,6 @@
     <string name="menu_import">Importieren</string>
     <string name="menu_export">confCons.xml exportieren</string>
     <string name="menu_biometric">Biometrische Sperre</string>
-    <string name="menu_rate">App bewerten</string>
     <string name="menu_about">Über</string>
     <string name="search_hint">Nach Name, Host, Benutzer suchen</string>
     <string name="empty_list">Noch keine Verbindungen.\nMit + hinzufügen oder eine Liste über das Menü importieren.</string>
@@ -56,7 +55,8 @@
     <string name="import_hint">Passwort der mRemoteNG-Datei. Behalten Sie den Standardwert „mR3m“ bei, wenn die Datei nicht passwortgeschützt ist.</string>
     <string name="import_replace">Aktuelle Liste ersetzen</string>
     <string name="export_title">confCons.xml exportieren</string>
-    <string name="export_hint">Passwort zum Verschlüsseln der Datei. „mR3m“ bedeutet eine ungeschützte Datei, die mRemoteNG ohne Passwortabfrage öffnet.</string>
+    <string name="export_hint">Wählen Sie ein Passwort für die Datei: mRemoteNG und Remotalis fragen danach.</string>
+    <string name="export_unprotected">Ohne Passwort: Wer die Datei hat, kann alle Passwörter lesen.</string>
     <string name="export_save_file">Datei speichern</string>
     <string name="file_password">Dateipasswort</string>
     <string name="msg_import_error">Import fehlgeschlagen: %1$s</string>
@@ -77,7 +77,8 @@
     <string name="about_privacy">Datenschutzerklärung</string>
     <string name="about_licenses">Open-Source-Lizenzen</string>
     <string name="about_tap_license">Tippen, um den Lizenztext ein- oder auszublenden.</string>
-    <string name="about_disclaimer">mRemoteDroid ist ein unabhängiges Projekt. Es steht in keiner Verbindung zum mRemoteNG-Projekt und wird von diesem nicht unterstützt. Import und Export verwenden das Dateiformat confCons.xml von mRemoteNG ausschließlich zur Kompatibilität.</string>
+    <string name="about_disclaimer">Remotalis ist ein unabhängiges Projekt. Es steht in keiner Verbindung zum mRemoteNG-Projekt und wird von diesem nicht unterstützt. Import und Export verwenden das Dateiformat confCons.xml von mRemoteNG ausschließlich zur Kompatibilität.</string>
+    <string name="about_origin_note">Remotalis ist eine von AMN CONSEIL geänderte Version dieser App.</string>
     <string name="about_mpl_note">Der in dieser App verwendete Code des FreeRDP-Android-Clients wurde geändert. Sein Quellcode ist, wie der Quellcode der gesamten App, im Repository verfügbar.</string>
 
     <!-- 1.4.0 -->
@@ -104,7 +105,7 @@
     <string name="sound_device">Auf diesem Gerät</string>
     <string name="sound_server">Auf dem Server</string>
     <string name="field_redirect_folder">Ordner für den Server freigeben</string>
-    <string name="hint_redirect_folder">Der Server sieht den App-Ordner „mRemoteDroid“ als Laufwerk. Sie öffnen ihn über das Menü oder die Dateien-App. Nur für vertrauenswürdige Server aktivieren.</string>
+    <string name="hint_redirect_folder">Der Server sieht den App-Ordner „Remotalis“ als Laufwerk. Sie öffnen ihn über das Menü oder die Dateien-App. Nur für vertrauenswürdige Server aktivieren.</string>
     <string name="action_add_shortcut">Zum Startbildschirm</string>
     <string name="section_recent">Zuletzt verwendet</string>
     <string name="msg_connection_missing">Diese Verbindung existiert nicht mehr.</string>
@@ -213,6 +214,8 @@
     <string name="settings_biometric_off">Biometrische Sperre ausschalten</string>
     <string name="settings_certificates">Serverzertifikate prüfen</string>
     <string name="settings_certificates_hint">RDP und VNC: bei einem unbekannten Zertifikat einmal nachfragen und bei Änderungen warnen. Ausgeschaltet wird jedes Zertifikat ohne Rückfrage akzeptiert.</string>
+    <string name="settings_hide_content">Sitzungen verbergen</string>
+    <string name="settings_hide_content_hint">Sitzungsfenster erscheinen nicht in Screenshots, Aufnahmen und der App-Übersicht. Gilt für neu geöffnete Sitzungen.</string>
     <string name="settings_screen_on">Bildschirm eingeschaltet lassen</string>
     <string name="settings_screen_on_hint">Solange ein Sitzungsfenster geöffnet ist</string>
     <string name="settings_reachability_hint">In der Liste anzeigen, welche Server antworten</string>
@@ -230,7 +233,7 @@
     <string name="backup_done">Die Sicherung ist gespeichert.</string>
     <string name="backup_restored">Wiederhergestellt. Verbindungen und Ordner: %1$d.</string>
     <string name="backup_wrong_password">Falsches Passwort oder beschädigte Datei. Es wurde nichts geändert.</string>
-    <string name="backup_not_a_backup">Das ist keine mRemoteDroid-Sicherung.</string>
+    <string name="backup_not_a_backup">Das ist keine Remotalis-Sicherung.</string>
     <string name="backup_failed">Fehlgeschlagen: %1$s</string>
     <string name="folder_new_inside">Neuer Unterordner</string>
     <string name="action_move">Verschieben…</string>

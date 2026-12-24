@@ -121,7 +121,7 @@ class EditViewModel(
     /** Creates a key pair; the private key is kept in the form until saved. */
     fun generateKey(type: SshKeys.Type, onDone: (SshKeys.Generated?) -> Unit) = viewModelScope.launch {
         val s = _state.value
-        val comment = "${s.username.ifBlank { "user" }}@mremotedroid"
+        val comment = "${s.username.ifBlank { "user" }}@remotalis"
         val key = withContext(Dispatchers.Default) { runCatching { SshKeys.generate(type, comment) }.getOrNull() }
         if (key != null) update { it.copy(privateKey = key.privateKey) }
         onDone(key)
@@ -136,7 +136,7 @@ class EditViewModel(
                 SshKeys.PublicKey.Invalid
             } else {
                 val passphrase = s.password ?: existing?.credentialBlob?.let { repo.decrypt(it) }
-                SshKeys.publicKey(key, passphrase, "${s.username.ifBlank { "user" }}@mremotedroid")
+                SshKeys.publicKey(key, passphrase, "${s.username.ifBlank { "user" }}@remotalis")
             }
         }
         onResult(result)

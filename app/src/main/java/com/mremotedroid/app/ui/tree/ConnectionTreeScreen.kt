@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.AddToHomeScreen
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.StarRate
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.CreateNewFolder
@@ -95,6 +94,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import com.mremotedroid.app.security.BiometricGate
 import com.mremotedroid.app.launch.Reachability
+import com.mremotedroid.app.data.importer.MRemoteNgCrypto
 import com.mremotedroid.app.launch.RdpTunnelStart
 import com.mremotedroid.app.remote.SessionUi
 import androidx.compose.material.icons.filled.Terminal
@@ -285,7 +285,7 @@ fun ConnectionTreeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("mRemoteDroid") },
+                title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     Box {
                         IconButton(onClick = { sortMenuOpen = true }) {
@@ -345,14 +345,6 @@ fun ConnectionTreeScreen(
                                 onClick = { overflowOpen = false; onSettings() }
                             )
                             HorizontalDivider()
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_rate)) },
-                                leadingIcon = { Icon(Icons.Default.StarRate, null) },
-                                onClick = {
-                                    overflowOpen = false
-                                    com.mremotedroid.app.launch.ReviewPrompt.openStorePage(context)
-                                }
-                            )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.menu_about)) },
                                 leadingIcon = { Icon(Icons.Default.Info, null) },
@@ -571,6 +563,7 @@ fun ConnectionTreeScreen(
             hint = stringResource(R.string.export_hint),
             confirmLabel = stringResource(R.string.export_save_file),
             showReplace = false,
+            export = true,
             onConfirm = { pwd, _ ->
                 showExportDialog = false
                 pendingExportPassword = pwd
@@ -907,18 +900,25 @@ private fun FolderLoginDialog(
     )
 }
 
-/** Shared dialog for import/export: a file-password field and an optional "replace" checkbox. */
+/**
+ * Shared dialog for import/export: a file-password field and an optional "replace" checkbox.
+ * An [export] starts without a password; mRemoteNG's well-known default, which protects
+ * nothing, has to be chosen explicitly.
+ */
 @Composable
 private fun PasswordActionDialog(
     title: String,
     hint: String,
     confirmLabel: String,
     showReplace: Boolean,
+    export: Boolean = false,
     onConfirm: (password: String, replace: Boolean?) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var password by remember { mutableStateOf("mR3m") }
+    var password by remember { mutableStateOf(if (export) "" else MRemoteNgCrypto.DEFAULT_FILE_PASSWORD) }
     var replace by remember { mutableStateOf(false) }
+    var unprotected by remember { mutableStateOf(false) }
+    val weak = password.isBlank() || password == MRemoteNgCrypto.DEFAULT_FILE_PASSWORD
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -929,8 +929,15 @@ private fun PasswordActionDialog(
                     value = password,
                     onValueChange = { password = it },
                     label = { Text(stringResource(R.string.file_password)) },
+                    enabled = !unprotected,
                     singleLine = true
                 )
+                if (export) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = unprotected, onCheckedChange = { unprotected = it })
+                        Text(stringResource(R.string.export_unprotected), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
                 if (showReplace) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = replace, onCheckedChange = { replace = it })
@@ -940,7 +947,15 @@ private fun PasswordActionDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(password, if (showReplace) replace else null) }) {
+            TextButton(
+                enabled = !export || unprotected || !weak,
+                onClick = {
+                    onConfirm(
+                        if (unprotected) MRemoteNgCrypto.DEFAULT_FILE_PASSWORD else password,
+                        if (showReplace) replace else null
+                    )
+                }
+            ) {
                 Text(confirmLabel)
             }
         },

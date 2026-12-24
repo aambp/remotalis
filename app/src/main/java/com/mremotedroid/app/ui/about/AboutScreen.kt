@@ -37,8 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mremotedroid.app.R
 
-const val SOURCE_URL = "https://github.com/stepanovmaxim/mRemoteDroid"
-const val PRIVACY_URL = "https://github.com/stepanovmaxim/mRemoteDroid/blob/main/PRIVACY.md"
+const val SOURCE_URL = "https://github.com/aambp/remotalis"
+const val PRIVACY_URL = "https://github.com/aambp/remotalis/blob/main/PRIVACY.md"
 
 /** A third-party component shipped in the app and the license it is distributed under. */
 private data class Component(
@@ -50,6 +50,13 @@ private data class Component(
 )
 
 private val components = listOf(
+    Component(
+        "mRemoteDroid 1.9.0 (github.com/stepanovmaxim/mRemoteDroid)",
+        "Copyright © Maxim Stepanov",
+        "Apache License 2.0",
+        "licenses/apache-2.0.txt",
+        note = R.string.about_origin_note
+    ),
     Component(
         "FreeRDP (libfreerdp, libwinpr, libfreerdp-client)",
         "Copyright © FreeRDP contributors",
@@ -93,12 +100,6 @@ private val components = listOf(
         "Copyright © 2000-2025 The Legion of the Bouncy Castle Inc.",
         "MIT License",
         "licenses/bouncycastle-mit.txt"
-    ),
-    Component(
-        "Google Play In-App Review",
-        "Copyright © Google LLC",
-        "Play Core SDK Terms of Service",
-        "licenses/play-core.txt"
     ),
     Component(
         "Android Jetpack (AndroidX, Jetpack Compose, Room, Navigation, Biometric, Material 3, Material Icons)",
@@ -157,9 +158,6 @@ fun AboutScreen(onBack: () -> Unit) {
             item {
                 // stacked: translated labels can be too long to share one row
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    LinkButton(stringResource(R.string.menu_rate)) {
-                        com.mremotedroid.app.launch.ReviewPrompt.openStorePage(context)
-                    }
                     LinkButton(stringResource(R.string.about_source)) { openUrl(context, SOURCE_URL) }
                     LinkButton(stringResource(R.string.about_privacy)) { openUrl(context, PRIVACY_URL) }
                 }

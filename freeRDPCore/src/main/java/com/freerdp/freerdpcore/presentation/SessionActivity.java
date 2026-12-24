@@ -321,6 +321,7 @@ public class SessionActivity extends AppCompatActivity
 	@Override public void onCreate(Bundle savedInstanceState)
 	{
 		super.onCreate(savedInstanceState);
+		SessionIntents.applyHideContent(this);
 
 		// Always run the session edge-to-edge and fullscreen (immersive). The old
 		// action bar is gone: on Android 15+ edge-to-edge is enforced and it ended

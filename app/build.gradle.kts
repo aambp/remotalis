@@ -22,11 +22,12 @@ android {
     ndkVersion = "27.2.12479018"
 
     defaultConfig {
-        applicationId = "com.mremotedroid.app"
+        applicationId = "fr.amnconseil.remotalis"
         minSdk = 26
         targetSdk = 36
-        versionCode = 26
-        versionName = "1.9.0"
+        // CI passes the run number (-Pvc=…), so that every build can update the previous one
+        versionCode = (project.findProperty("vc") as String?)?.toInt() ?: 1
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -121,7 +122,6 @@ dependencies {
     implementation(project(":terminal"))
     implementation(libs.jsch)
     implementation(libs.bouncycastle)
-    implementation(libs.play.review)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

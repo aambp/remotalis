@@ -55,7 +55,7 @@ class MRemoteApp : GlobalApp() {
                     packageManager.getPackageInfo(packageName, 0).versionName
                 }.getOrNull() ?: "?"
                 val report = buildString {
-                    appendLine("mRemoteDroid $version")
+                    appendLine("Remotalis $version")
                     appendLine("Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), " +
                         "${Build.MANUFACTURER} ${Build.MODEL}, ${Build.SUPPORTED_ABIS.firstOrNull()}")
                     appendLine("Thread: ${thread.name}")

@@ -40,7 +40,6 @@
     <string name="menu_import">导入</string>
     <string name="menu_export">导出 confCons.xml</string>
     <string name="menu_biometric">生物识别锁</string>
-    <string name="menu_rate">为应用评分</string>
     <string name="menu_about">关于</string>
     <string name="search_hint">按名称、主机、用户搜索</string>
     <string name="empty_list">暂无连接。\n点击 + 添加，或从菜单导入列表。</string>
@@ -56,7 +55,8 @@
     <string name="import_hint">mRemoteNG 文件的密码。如果文件未设置密码保护，请保留默认值“mR3m”。</string>
     <string name="import_replace">替换当前列表</string>
     <string name="export_title">导出 confCons.xml</string>
-    <string name="export_hint">用于加密文件的密码。“mR3m”表示未受保护的文件，mRemoteNG 打开时不会要求输入密码。</string>
+    <string name="export_hint">请为文件设置密码：mRemoteNG 和 Remotalis 打开时会要求输入。</string>
+    <string name="export_unprotected">不设密码：任何拿到文件的人都能读取其中所有密码。</string>
     <string name="export_save_file">保存文件</string>
     <string name="file_password">文件密码</string>
     <string name="msg_import_error">导入失败：%1$s</string>
@@ -77,7 +77,8 @@
     <string name="about_privacy">隐私政策</string>
     <string name="about_licenses">开源许可</string>
     <string name="about_tap_license">点按可显示或隐藏许可文本。</string>
-    <string name="about_disclaimer">mRemoteDroid 是一个独立项目，与 mRemoteNG 项目无关，也未获得其认可。导入和导出功能仅出于兼容性目的使用 mRemoteNG 的 confCons.xml 文件格式。</string>
+    <string name="about_disclaimer">Remotalis 是一个独立项目，与 mRemoteNG 项目无关，也未获得其认可。导入和导出功能仅出于兼容性目的使用 mRemoteNG 的 confCons.xml 文件格式。</string>
+    <string name="about_origin_note">Remotalis 是 AMN CONSEIL 修改的此应用版本。</string>
     <string name="about_mpl_note">本应用中使用的 FreeRDP Android 客户端代码已被修改。其源代码与整个应用的源代码一样，可在代码仓库中获取。</string>
 
     <!-- 1.4.0 -->
@@ -104,7 +105,7 @@
     <string name="sound_device">在此设备上</string>
     <string name="sound_server">在服务器上</string>
     <string name="field_redirect_folder">与服务器共享文件夹</string>
-    <string name="hint_redirect_folder">服务器会将应用的“mRemoteDroid”文件夹视为驱动器。可从菜单或“文件”应用打开。请仅对信任的服务器启用。</string>
+    <string name="hint_redirect_folder">服务器会将应用的“Remotalis”文件夹视为驱动器。可从菜单或“文件”应用打开。请仅对信任的服务器启用。</string>
     <string name="action_add_shortcut">添加到主屏幕</string>
     <string name="section_recent">最近使用</string>
     <string name="msg_connection_missing">此连接已不存在。</string>
@@ -213,6 +214,8 @@
     <string name="settings_biometric_off">关闭生物识别锁</string>
     <string name="settings_certificates">检查服务器证书</string>
     <string name="settings_certificates_hint">RDP 和 VNC：遇到未知证书时询问一次，证书更改时发出警告。关闭后将直接接受任何证书。</string>
+    <string name="settings_hide_content">隐藏会话</string>
+    <string name="settings_hide_content_hint">会话窗口不会出现在截图、录屏和最近应用中。对新打开的会话生效。</string>
     <string name="settings_screen_on">保持屏幕常亮</string>
     <string name="settings_screen_on_hint">会话窗口打开时</string>
     <string name="settings_reachability_hint">在列表中显示哪些服务器有响应</string>
@@ -230,7 +233,7 @@
     <string name="backup_done">备份已保存。</string>
     <string name="backup_restored">已恢复。连接和文件夹：%1$d。</string>
     <string name="backup_wrong_password">密码错误或文件已损坏。未做任何更改。</string>
-    <string name="backup_not_a_backup">这不是 mRemoteDroid 备份文件。</string>
+    <string name="backup_not_a_backup">这不是 Remotalis 备份文件。</string>
     <string name="backup_failed">操作失败：%1$s</string>
     <string name="folder_new_inside">新建子文件夹</string>
     <string name="action_move">移动…</string>

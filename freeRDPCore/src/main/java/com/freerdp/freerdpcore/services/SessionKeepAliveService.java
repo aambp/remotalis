@@ -211,7 +211,7 @@ public class SessionKeepAliveService extends Service
 		if (wakeLock == null)
 		{
 			PowerManager pm = (PowerManager)getSystemService(POWER_SERVICE);
-			wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "mRemoteDroid:rdp-session");
+			wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Remotalis:rdp-session");
 			wakeLock.setReferenceCounted(false);
 			wakeLock.acquire();
 		}
@@ -221,7 +221,7 @@ public class SessionKeepAliveService extends Service
 			if (wm != null)
 			{
 				wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF,
-				                             "mRemoteDroid:rdp-session");
+				                             "Remotalis:rdp-session");
 				wifiLock.setReferenceCounted(false);
 				wifiLock.acquire();
 			}

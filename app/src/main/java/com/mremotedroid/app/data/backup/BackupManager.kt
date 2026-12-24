@@ -33,7 +33,8 @@ class BackupManager(
                 KEY_SORT to settings.sort,
                 KEY_SCALE to SessionIntents.getDesktopScale(context),
                 KEY_CERTIFICATES to SessionIntents.isCheckCertificates(context),
-                KEY_SCREEN_ON to SessionIntents.isKeepScreenOn(context)
+                KEY_SCREEN_ON to SessionIntents.isKeepScreenOn(context),
+                KEY_HIDE_CONTENT to SessionIntents.isHideContent(context)
             )
         )
         val file = BackupCrypto.encrypt(content.toJson(CredentialCrypto::decrypt), password)
@@ -70,6 +71,7 @@ class BackupManager(
             (s[KEY_SCALE] as? Int)?.takeIf { it in SessionIntents.SCALE_OPTIONS }?.let { SessionIntents.setDesktopScale(context, it) }
             (s[KEY_CERTIFICATES] as? Boolean)?.let { SessionIntents.setCheckCertificates(context, it) }
             (s[KEY_SCREEN_ON] as? Boolean)?.let { SessionIntents.setKeepScreenOn(context, it) }
+            (s[KEY_HIDE_CONTENT] as? Boolean)?.let { SessionIntents.setHideContent(context, it) }
         }
         content.nodes.size
     }
@@ -81,5 +83,6 @@ class BackupManager(
         const val KEY_SCALE = "desktopScale"
         const val KEY_CERTIFICATES = "checkCertificates"
         const val KEY_SCREEN_ON = "keepScreenOn"
+        const val KEY_HIDE_CONTENT = "hideContent"
     }
 }
