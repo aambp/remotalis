@@ -323,5 +323,5 @@ private fun sizeText(kb: Long): String = Formatter.formatShortFileSize(LocalCont
 private fun uptimeText(seconds: Long): String {
     val days = (seconds / 86_400).toInt()
     val hours = (seconds / 3600).toInt()
-    return if (days > 0) stringResource(R.string.health_up_days, days) else stringResource(R.string.health_up_hours, hours)
+    return if (hours == 0) stringResource(R.string.health_up_now) else if (days > 0) stringResource(R.string.health_up_days, days) else stringResource(R.string.health_up_hours, hours)
 }

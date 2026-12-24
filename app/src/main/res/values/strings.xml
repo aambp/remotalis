@@ -306,6 +306,7 @@
     <string name="health_retry">Try again</string>
     <string name="health_unsupported">This server does not report its status. It works with Linux servers and NAS.</string>
     <string name="health_timeout">The server took too long to answer.</string>
+    <string name="health_up_now">On for less than an hour</string>
     <string name="health_up_days">On for %1$d d</string>
     <string name="health_up_hours">On for %1$d h</string>
     <string name="health_disk">Disk %1$s</string>

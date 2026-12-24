@@ -143,7 +143,7 @@ class SshActivity : ComponentActivity() {
             isFocusableInTouchMode = true
             keepScreenOn = SessionIntents.isKeepScreenOn(this@SshActivity)
         }
-        root.addView(terminalView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(terminalView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { setMargins(dp(10), 0, dp(6), 0) })
         reconnect = SessionUi.reconnectButton(this) { connectAgain() }
         root.addView(reconnect, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply {

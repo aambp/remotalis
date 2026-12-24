@@ -297,6 +297,7 @@
     <string name="health_retry">Réessayer</string>
     <string name="health_unsupported">Ce serveur ne donne pas son état. Cela fonctionne avec les serveurs Linux et les NAS.</string>
     <string name="health_timeout">Le serveur a mis trop de temps à répondre.</string>
+    <string name="health_up_now">Allumé depuis moins d’une heure</string>
     <string name="health_up_days">Allumé depuis %1$d j</string>
     <string name="health_up_hours">Allumé depuis %1$d h</string>
     <string name="health_disk">Disque %1$s</string>
