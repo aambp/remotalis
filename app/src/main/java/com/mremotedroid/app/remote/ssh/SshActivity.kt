@@ -197,7 +197,7 @@ class SshActivity : ComponentActivity() {
                     text = session?.title
                     setTextColor(0xFFEEF3FB.toInt())
                     textSize = 17f
-                    typeface = resources.getFont(R.font.instrument_sans)
+                    typeface = resources.getFont(R.font.instrument_sans_semibold)
                     maxLines = 1
                     ellipsize = android.text.TextUtils.TruncateAt.END
                 },

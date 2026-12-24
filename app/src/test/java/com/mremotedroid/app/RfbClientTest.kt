@@ -95,7 +95,9 @@ class RfbClientTest {
     private class Outcome(val client: RfbClient, val error: Throwable?)
 
     /** Runs the client against one [scripts] entry per connection, until it stops. */
-    private fun run(listener: RfbClient.Listener, vararg scripts: Wire.() -> Unit): Outcome {
+    private fun run(listener: RfbClient.Listener, vararg scripts: Wire.() -> Unit) = runAs("", listener, *scripts)
+
+    private fun runAs(user: String, listener: RfbClient.Listener, vararg scripts: Wire.() -> Unit): Outcome {
         ServerSocket(0, 5, InetAddress.getLoopbackAddress()).use { server ->
             val served = CompletableFuture<Unit>()
             thread(isDaemon = true) {
@@ -108,7 +110,7 @@ class RfbClientTest {
                     served.completeExceptionally(e)
                 }
             }
-            val client = RfbClient("127.0.0.1", server.localPort, "", "secret", listener)
+            val client = RfbClient("127.0.0.1", server.localPort, user, "secret", listener)
             val result = CompletableFuture<Throwable?>()
             thread(isDaemon = true) {
                 result.complete(try { client.run(); null } catch (e: Throwable) { e })
@@ -276,5 +278,51 @@ class RfbClientTest {
         })
         assertEquals("ZRLE data too long", outcome.error?.message)
         assertFalse(listener.updates > 0)
+    }
+
+    /** The server side of Apple's sign-in; returns the user and password it received. */
+    private fun Wire.macSignIn(): Pair<String, String> {
+        val random = java.security.SecureRandom()
+        val p = java.math.BigInteger.probablePrime(1024, random)
+        val secret = java.math.BigInteger(1000, random)
+        fun fixed(v: java.math.BigInteger) = v.toByteArray().let { b -> ByteArray(128).also { out -> val n = minOf(128, b.size); b.copyInto(out, 128 - n, b.size - n) } }
+        output.writeShort(2)
+        output.writeShort(128)
+        output.write(fixed(p))
+        output.write(fixed(java.math.BigInteger.TWO.modPow(secret, p)))
+        val credentials = ByteArray(128).also(input::readFully)
+        val client = java.math.BigInteger(1, ByteArray(128).also(input::readFully))
+        val key = java.security.MessageDigest.getInstance("MD5").digest(fixed(client.modPow(secret, p)))
+        val cipher = javax.crypto.Cipher.getInstance("AES/ECB/NoPadding")
+        cipher.init(javax.crypto.Cipher.DECRYPT_MODE, javax.crypto.spec.SecretKeySpec(key, "AES"))
+        val plain = cipher.doFinal(credentials)
+        fun text(at: Int) = String(plain, at, 64).substringBefore('\u0000')
+        return text(0) to text(64)
+    }
+
+    @Test
+    fun aMacAccountIsPreferredOverTheVncPassword() {
+        var type = 0
+        var login: Pair<String, String>? = null
+        val listener = Recorder()
+        runAs("abdenour", listener, {
+            type = handshake(30, 33, 36, 2, 35)
+            login = macSignIn()
+            desktop(3, 3)
+            socket.shutdownOutput()
+            drain()
+        })
+        assertEquals(30, type)
+        assertEquals("abdenour" to "secret", login)
+        assertEquals(listOf(3 to 3), listener.sizes)
+    }
+
+    @Test
+    fun aMacWithoutUserNameIsExplained() {
+        val outcome = run(Recorder(), {
+            handshake(30, 33, 36, 35)
+            drain()
+        })
+        assertTrue("${outcome.error}", outcome.error is RfbClient.UserNameNeededException)
     }
 }

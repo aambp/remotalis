@@ -328,4 +328,6 @@
     <string name="health_restart_text">On %1$s. Whoever is using it may be interrupted.</string>
     <string name="health_restarted">%1$s was restarted.</string>
     <string name="health_restart_failed">%1$s could not be restarted.\n%2$s</string>
+    <string name="vnc_user_needed">This Mac needs a user name. Go back to the machine, tap Edit and enter the name of your Mac account and its password.</string>
+    <string name="add_windows_hint">A Windows PC is missing? Turn on Remote Desktop in its Settings, under System. Windows Home does not offer it.</string>
 </resources>

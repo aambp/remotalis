@@ -133,6 +133,12 @@ fun AddScreen(vm: AddViewModel, tree: TreeViewModel, onManual: () -> Unit, onBac
                     }
                 }
             }
+            if (!scan.running && !scan.noNetwork && scan.found.none { it.protocol == Protocol.RDP }) item(key = "windows") {
+                Text(
+                    stringResource(R.string.add_windows_hint), Modifier.padding(horizontal = 4.dp),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             item(key = "other") { Text(stringResource(R.string.add_other), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp)) }
             item(key = "manual") { Choice(R.string.add_manual, R.string.add_manual_hint, onManual) }
             item(key = "import") { Choice(R.string.add_import, R.string.add_import_hint) { openDocuments.launch(arrayOf("*/*")) } }

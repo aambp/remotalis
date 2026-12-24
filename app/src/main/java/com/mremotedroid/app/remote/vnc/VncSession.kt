@@ -140,6 +140,7 @@ class VncSession(
     private fun describe(e: Exception): String = when (e) {
         is RfbClient.AuthException -> appContext.getString(R.string.remote_auth_failed) +
             (e.message?.takeIf { it.isNotBlank() && it != "cancelled" }?.let { " ($it)" } ?: "")
+        is RfbClient.UserNameNeededException -> appContext.getString(R.string.vnc_user_needed)
         is RfbClient.UnsupportedSecurityException -> appContext.getString(R.string.vnc_unsupported_security, e.types.joinToString())
         is EOFException, is RfbClient.CertificateRejectedException -> appContext.getString(R.string.remote_closed)
         is UnknownHostException, is ConnectException, is SocketTimeoutException ->

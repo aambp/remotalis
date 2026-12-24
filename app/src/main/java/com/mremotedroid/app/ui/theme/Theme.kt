@@ -11,11 +11,9 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mremotedroid.app.R
@@ -57,14 +55,13 @@ private val DarkColors = darkColorScheme(
     inverseSurface = Color(0xFFEEF3FB), inverseOnSurface = Color(0xFF0B1326)
 )
 
-@OptIn(ExperimentalTextApi::class)
-private fun face(weight: Int) = Font(
-    R.font.instrument_sans,
-    weight = FontWeight(weight),
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight))
+// one file per weight: some phones ignore the weight axis of a variable font
+private val Instrument = FontFamily(
+    Font(R.font.instrument_sans_regular, FontWeight.Normal),
+    Font(R.font.instrument_sans_medium, FontWeight.Medium),
+    Font(R.font.instrument_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.instrument_sans_bold, FontWeight.Bold)
 )
-
-private val Instrument = FontFamily(face(400), face(500), face(600), face(700))
 
 private val AppTypography = Typography().run {
     fun TextStyle.on(weight: FontWeight? = null) =

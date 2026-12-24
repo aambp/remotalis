@@ -13,7 +13,7 @@
         <item name="android:colorBackgroundFloating">#1A2745</item>
         <item name="android:textColorPrimary">#EEF3FB</item>
         <item name="android:textColorSecondary">#A3B1CB</item>
-        <item name="android:fontFamily">@font/instrument_sans</item>
+        <item name="android:fontFamily">@font/instrument_sans_medium</item>
         <item name="android:dialogCornerRadius" tools:targetApi="28">28dp</item>
         <item name="android:buttonBarPositiveButtonStyle">@style/DialogButton.Remotalis</item>
         <item name="android:buttonBarNegativeButtonStyle">@style/DialogButton.Remotalis</item>

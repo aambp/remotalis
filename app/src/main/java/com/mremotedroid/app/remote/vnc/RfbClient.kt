@@ -54,6 +54,9 @@ class RfbClient(
 
     class CertificateRejectedException : IOException("certificate rejected")
 
+    /** A Mac signs in with an account: a password alone is always refused. */
+    class UserNameNeededException : IOException("user name needed")
+
     class AuthException(message: String) : IOException(message)
     class UnsupportedSecurityException(val types: List<Int>) : IOException("security types $types")
 
@@ -150,7 +153,9 @@ class RfbClient(
         if (types.contains(0) || types.isEmpty()) throw IOException(readReason())
 
         // TLS first: the other types leave the whole session unencrypted
-        val usable = listOf(SEC_VENCRYPT, SEC_NONE, SEC_VNC, SEC_ARD).filter { it in types }
+        // a Mac may offer both its accounts and a separate VNC password: a user name means the account
+        val passwords = if (username.isNotBlank()) listOf(SEC_ARD, SEC_VNC) else listOf(SEC_VNC, SEC_ARD)
+        val usable = (listOf(SEC_VENCRYPT, SEC_NONE) + passwords).filter { it in types }
         val type = usable.firstOrNull { useTls || it != SEC_VENCRYPT }
             ?: throw UnsupportedSecurityException(types)
         if (version != 3) {
@@ -265,6 +270,7 @@ class RfbClient(
 
     /** Apple Remote Desktop (type 30): Diffie-Hellman, then AES-128-ECB of user and password. */
     private fun ardAuth() {
+        if (username.isBlank()) throw UserNameNeededException()
         val generator = input.readUnsignedShort()
         val keyLength = input.readUnsignedShort()
         val prime = ByteArray(keyLength).also { input.readFully(it) }

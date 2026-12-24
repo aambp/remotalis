@@ -319,4 +319,6 @@
     <string name="health_restart_text">Sur %1$s. Ses utilisateurs peuvent être interrompus.</string>
     <string name="health_restarted">%1$s a été redémarré.</string>
     <string name="health_restart_failed">Impossible de redémarrer %1$s.\n%2$s</string>
+    <string name="vnc_user_needed">Ce Mac demande un identifiant. Revenez à la machine, touchez Modifier, puis saisissez le nom de votre compte Mac et son mot de passe.</string>
+    <string name="add_windows_hint">Un PC Windows manque ? Activez le Bureau à distance dans ses Paramètres, rubrique Système. Windows Famille ne le propose pas.</string>
 </resources>
