@@ -83,15 +83,31 @@ class RfbClient(
     fun run(connectHost: String = host, connectPort: Int = port) {
         try {
             try {
-                open(connectHost, connectPort, useTls = true)
-            } catch (_: TlsUnavailableException) {
-                // the choice can't be taken back within a connection: start again without TLS
+                openSecured(connectHost, connectPort)
+            } catch (e: AuthException) {
+                // a Mac refused the account, but its separate VNC password may be the right one: try it once
+                if (!accountRefused || retriedWithVnc) throw e
+                retriedWithVnc = true
                 runCatching { socket.close() }
-                open(connectHost, connectPort, useTls = false)
+                openSecured(connectHost, connectPort)
             }
             messageLoop()
         } catch (e: OutOfMemoryError) {
             throw IOException("not enough memory for this desktop", e)
+        }
+    }
+
+    /** Set when the account sign-in was refused and the server also offers the VNC password. */
+    private var accountRefused = false
+    private var retriedWithVnc = false
+
+    private fun openSecured(connectHost: String, connectPort: Int) {
+        try {
+            open(connectHost, connectPort, useTls = true)
+        } catch (_: TlsUnavailableException) {
+            // the choice can't be taken back within a connection: start again without TLS
+            runCatching { socket.close() }
+            open(connectHost, connectPort, useTls = false)
         }
     }
 
@@ -154,7 +170,11 @@ class RfbClient(
 
         // TLS first: the other types leave the whole session unencrypted
         // a Mac may offer both its accounts and a separate VNC password: a user name means the account
-        val passwords = if (username.isNotBlank()) listOf(SEC_ARD, SEC_VNC) else listOf(SEC_VNC, SEC_ARD)
+        val passwords = when {
+            accountRefused -> listOf(SEC_VNC)
+            username.isNotBlank() -> listOf(SEC_ARD, SEC_VNC)
+            else -> listOf(SEC_VNC, SEC_ARD)
+        }
         val usable = (listOf(SEC_VENCRYPT, SEC_NONE) + passwords).filter { it in types }
         val type = usable.firstOrNull { useTls || it != SEC_VENCRYPT }
             ?: throw UnsupportedSecurityException(types)
@@ -174,7 +194,9 @@ class RfbClient(
             }
             SEC_ARD -> {
                 ardAuth()
-                checkSecurityResult(version)
+                val result = runCatching { checkSecurityResult(version) }
+                if (result.exceptionOrNull() is AuthException && types.contains(SEC_VNC)) accountRefused = true
+                result.getOrThrow()
             }
         }
     }
