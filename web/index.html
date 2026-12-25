@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Remotalis">
+  <title>Remotalis</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Remotalis</h1>
+    <button id="btn-settings" class="ghost" aria-label="Réglages">Réglages</button>
+  </header>
+
+  <main>
+    <section id="machines" aria-label="Machines">
+      <ul id="machine-list" class="list"></ul>
+      <p id="empty" class="hint" hidden>Aucune machine. Ajoutez-en une pour commencer.</p>
+      <button id="btn-add" class="primary">Ajouter une machine</button>
+    </section>
+
+    <section id="session" aria-label="Session" hidden>
+      <div class="bar">
+        <button id="btn-back" class="ghost">Retour</button>
+        <span id="session-title"></span>
+        <span id="session-state" class="state">Hors ligne</span>
+      </div>
+      <div id="screen" class="screen" role="img" aria-label="Écran distant">
+        <p class="hint">La connexion vers la passerelle n'est pas encore branchée dans ce prototype.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg-machine">
+    <form method="dialog" id="form-machine">
+      <h2>Machine</h2>
+      <label>Nom <input name="name" required></label>
+      <label>Protocole
+        <select name="protocol">
+          <option value="vnc">VNC (partage d'écran)</option>
+          <option value="rdp">RDP (bureau Windows)</option>
+          <option value="ssh">SSH (terminal)</option>
+        </select>
+      </label>
+      <label>Hôte <input name="host" required autocomplete="off"></label>
+      <label>Port <input name="port" inputmode="numeric" placeholder="5900"></label>
+      <label>Compte (macOS, optionnel) <input name="user" autocomplete="off"></label>
+      <p class="hint">Les mots de passe ne sont jamais enregistrés dans ce prototype.</p>
+      <menu>
+        <button value="cancel" class="ghost">Annuler</button>
+        <button id="btn-save" value="ok" class="primary">Enregistrer</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-settings">
+    <form method="dialog">
+      <h2>Réglages</h2>
+      <label>Adresse de la passerelle (wss://…)
+        <input name="gateway" type="url" autocomplete="off" placeholder="wss://">
+      </label>
+      <p class="hint">Stockée sur cet appareil uniquement, jamais dans le dépôt.</p>
+      <menu>
+        <button value="cancel" class="ghost">Fermer</button>
+        <button id="btn-save-settings" value="ok" class="primary">Enregistrer</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
