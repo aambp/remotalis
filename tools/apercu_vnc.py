@@ -91,9 +91,12 @@ shot("20-ajouter-vnc")
 # the server is found on the network: its card offers the VNC kind with its own button
 tap("Ajouter")
 time.sleep(3)
+# the add screen stays open after adding: go back to the list
+sh("input keyevent BACK")
+time.sleep(2)
 shot("21-liste")
-# the second 10.0.2.2 in the list is the VNC machine (the first is the SSH one)
-tap_nth("10.0.2.2", 1)
+# the VNC machine is named after its address, ip-10-0-2-2 (the SSH one is 10.0.2.2)
+tap("ip-10-0-2-2")
 shot("21b-fiche-vnc")
 tap("Ouvrir la session")
 if find("Mot de passe", 8):
