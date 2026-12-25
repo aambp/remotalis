@@ -25,7 +25,7 @@ class BackupTest {
         credentialBlob = "enc:pä\$\$", screenWidth = 1, screenHeight = 2, colorDepth = 16, fullscreen = false,
         consoleSession = true, gatewayHostname = "gw", gatewayUsername = "gu", gatewayDomain = "gd",
         gatewayCredentialBlob = "enc:gp", soundMode = 2, redirectFolder = true, privateKeyBlob = "enc:-----KEY\nabc\n",
-        sshTunnelId = "t", portForwards = "L 1:a:2\nD 3", macAddress = "00:11", description = "notes",
+        sshTunnelId = "t", portForwards = "L 1:a:2\nD 3", macAddress = "00:11", wolBroadcast = "192.168.1.255", description = "notes",
         credentialId = NodeEntity.CREDENTIAL_INHERIT, lastConnected = 1_700_000_000_000
     )
     private val content = BackupContent(

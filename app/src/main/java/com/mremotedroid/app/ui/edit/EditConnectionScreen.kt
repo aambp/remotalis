@@ -306,6 +306,20 @@ fun EditConnectionScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
+            val badBroadcast = !WakeOnLan.isValidBroadcast(s.wolBroadcast)
+            OutlinedTextField(
+                value = s.wolBroadcast,
+                onValueChange = { v -> vm.update { it.copy(wolBroadcast = v) } },
+                label = { Text(stringResource(R.string.field_wol_broadcast)) },
+                placeholder = { Text("192.168.1.255") },
+                isError = badBroadcast,
+                supportingText = {
+                    Text(stringResource(if (badBroadcast) R.string.wol_bad_broadcast else R.string.hint_wol_broadcast))
+                },
+                singleLine = true,
+                enabled = s.macAddress.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            )
             if (s.protocol == Protocol.VNC) {
                 Text(
                     stringResource(R.string.hint_vnc_login),

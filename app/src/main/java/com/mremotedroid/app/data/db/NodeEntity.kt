@@ -54,6 +54,8 @@ data class NodeEntity(
     val portForwards: String = "",
     /** MAC address for Wake-on-LAN; empty = none. */
     val macAddress: String = "",
+    /** Optional subnet broadcast for Wake-on-LAN, e.g. "192.168.1.255"; empty = none. */
+    val wolBroadcast: String = "",
 
     val description: String = "",
 

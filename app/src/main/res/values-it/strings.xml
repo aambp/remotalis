@@ -156,6 +156,9 @@
     <string name="field_mac">Indirizzo MAC (Wake-on-LAN)</string>
     <string name="hint_mac">Consente di accendere il computer dal menu della connessione.</string>
     <string name="wol_bad_mac">Indirizzo MAC non valido</string>
+    <string name="field_wol_broadcast">Indirizzo di broadcast (Wake-on-LAN)</string>
+    <string name="hint_wol_broadcast">Facoltativo. La rete del computer, per accenderlo da un’altra rete (VPN). Esempio: 192.168.1.255</string>
+    <string name="wol_bad_broadcast">Indirizzo di broadcast non valido</string>
     <string name="wol_sent">Wake-on-LAN inviato a %1$s</string>
     <string name="action_wake">Accendi (Wake-on-LAN)</string>
     <string name="menu_reachability">Disponibilità dei server</string>

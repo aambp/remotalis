@@ -51,7 +51,8 @@ data class EditState(
     /** SSH connections that can serve as the tunnel. */
     val sshConnections: List<NodeEntity> = emptyList(),
     val portForwards: String = "",
-    val macAddress: String = ""
+    val macAddress: String = "",
+    val wolBroadcast: String = ""
 ) {
     /** Whether this connection's own username and password are the ones used. */
     val usesOwnLogin: Boolean
@@ -100,7 +101,8 @@ class EditViewModel(
                     inheritedLogin = inherited,
                     sshTunnelId = node.sshTunnelId,
                     portForwards = node.portForwards,
-                    macAddress = node.macAddress
+                    macAddress = node.macAddress,
+                    wolBroadcast = node.wolBroadcast
                 )
             } else {
                 EditState(
@@ -168,7 +170,8 @@ class EditViewModel(
             privateKey = s.privateKey,
             sshTunnelId = s.sshTunnelId,
             portForwards = if (s.protocol == Protocol.SSH) s.portForwards.trim() else "",
-            macAddress = s.macAddress.trim()
+            macAddress = s.macAddress.trim(),
+            wolBroadcast = s.wolBroadcast.trim()
         )
         onDone()
     }
