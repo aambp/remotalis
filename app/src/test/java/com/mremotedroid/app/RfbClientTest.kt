@@ -228,6 +228,7 @@ class RfbClientTest {
             output.write(ByteArray(16)) // challenge
             input.readFully(ByteArray(16))
             desktop(4, 4)
+            output.write(ByteArray(8)) // Tight: no interaction capabilities
             socket.shutdownOutput()
             drain()
         })
@@ -249,10 +250,40 @@ class RfbClientTest {
             output.write(ByteArray(12))
             assertEquals(1, input.readInt())
             desktop(4, 4)
+            output.write(ByteArray(8)) // Tight: no interaction capabilities
             socket.shutdownOutput()
             drain()
         })
         assertTrue("${outcome.error}", outcome.error is EOFException) // the server hangs up after the desktop
+        assertEquals(listOf(4 to 4), listener.sizes)
+    }
+
+    @Test
+    fun tightServerInitCapabilitiesAreSkipped() {
+        val listener = Recorder()
+        val outcome = run(listener, {
+            handshake(16)
+            output.writeInt(0) // no tunnels
+            output.writeInt(1)
+            output.writeInt(1) // None
+            output.write(ByteArray(12))
+            output.writeInt(0) // SecurityResult: ok
+            input.readUnsignedByte() // ClientInit
+            output.writeShort(4)
+            output.writeShort(4)
+            output.write(ByteArray(16))
+            output.writeInt(4)
+            output.write("test".toByteArray())
+            // interaction capabilities: 1 server message, 0 client messages, 2 encodings
+            output.writeShort(1)
+            output.writeShort(0)
+            output.writeShort(2)
+            output.writeShort(0)
+            output.write(ByteArray(16 * 3))
+            socket.shutdownOutput()
+            drain()
+        })
+        assertTrue("${outcome.error}", outcome.error is EOFException)
         assertEquals(listOf(4 to 4), listener.sizes)
     }
 

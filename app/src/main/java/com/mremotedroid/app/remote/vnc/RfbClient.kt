@@ -283,6 +283,7 @@ class RfbClient(
      * no tunnel, then VNC password (2) or None (1); the rest is the usual exchange.
      */
     private fun tight() {
+        tightActive = true
         val tunnels = input.readInt()
         if (tunnels < 0 || tunnels > MAX_TIGHT_CAPABILITIES) throw IOException("bad tunnel count")
         capabilities(tunnels)
@@ -380,8 +381,19 @@ class RfbClient(
         val nameLength = input.readInt()
         val name = if (nameLength in 0..4096) ByteArray(nameLength).also { input.readFully(it) }
             .toString(Charsets.UTF_8) else ""
+        if (tightActive) {
+            // Tight extends ServerInit with the server's message, client message and encoding capabilities
+            val messages = input.readUnsignedShort()
+            val clientMessages = input.readUnsignedShort()
+            val encodings = input.readUnsignedShort()
+            input.skipBytes(2) // padding
+            input.readFully(ByteArray(16 * (messages + clientMessages + encodings)))
+        }
         resize(w, h, name)
     }
+
+    /** Set once the Tight security type has been negotiated: it changes ServerInit. */
+    private var tightActive = false
 
     private var desktopName = ""
 
