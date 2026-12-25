@@ -1,0 +1,13 @@
+{
+  "name": "remotalis-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Relais WebSocket vers VNC, pour la version web de Remotalis. Cibles limitées à une liste.",
+  "license": "Apache-2.0",
+  "scripts": { "start": "node server.mjs", "test": "node --test test/" },
+  "dependencies": {
+    "@novnc/novnc": "1.7.0",
+    "ws": "8.18.0"
+  }
+}

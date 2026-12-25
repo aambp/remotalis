@@ -1,83 +1,100 @@
-// Prototype : liste de machines locale, sans mot de passe. La connexion à la passerelle reste à brancher.
-const KEY_MACHINES = 'remotalis.machines';
-const KEY_GATEWAY = 'remotalis.gateway';
-
+// Version web : liste des cibles autorisées par la passerelle, puis session VNC via noVNC.
+// Le jeton et les identifiants restent sur l'appareil ou sont saisis à chaque connexion.
+const KEY_TOKEN = 'remotalis.token';
 const $ = (id) => document.getElementById(id);
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-let machines = load(KEY_MACHINES, []);
-let editing = -1;
+let RFB = null;
+let rfb = null;
 
-const DEFAULT_PORTS = { vnc: 5900, rdp: 3389, ssh: 22 };
-const PROTO = { vnc: 'VNC', rdp: 'RDP', ssh: 'SSH' };
+async function loadRfb() {
+  if (!RFB) RFB = (await import('./vendor/novnc/core/rfb.js')).default;
+  return RFB;
+}
 
-function render() {
+function setStatus(text) { $('status').textContent = text; }
+
+async function loadTargets() {
+  const token = localStorage.getItem(KEY_TOKEN);
   const list = $('machine-list');
   list.replaceChildren();
-  $('empty').hidden = machines.length > 0;
-  machines.forEach((m, i) => {
-    const li = document.createElement('li');
-    const left = document.createElement('div');
-    const name = document.createElement('div');
-    name.textContent = m.name;
-    const sub = document.createElement('div');
-    sub.className = 'sub';
-    sub.textContent = `${PROTO[m.protocol]} · ${m.host}:${m.port || DEFAULT_PORTS[m.protocol]}`;
-    left.append(name, sub);
-    const edit = document.createElement('button');
-    edit.className = 'ghost';
-    edit.textContent = 'Modifier';
-    edit.addEventListener('click', (e) => { e.stopPropagation(); openMachine(i); });
-    li.append(left, edit);
-    li.addEventListener('click', () => connect(i));
-    list.append(li);
+  $('empty').hidden = true;
+  if (!token) { setStatus('Ajoute le jeton d\'accès dans les réglages.'); return; }
+  setStatus('Chargement…');
+  try {
+    const res = await fetch('api/targets', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+    if (res.status === 401) { setStatus('Jeton refusé par la passerelle.'); return; }
+    if (!res.ok) { setStatus(`Passerelle indisponible (${res.status}).`); return; }
+    const targets = await res.json();
+    setStatus('');
+    $('empty').hidden = targets.length > 0;
+    for (const t of targets) {
+      const li = document.createElement('li');
+      const name = document.createElement('div');
+      name.textContent = t.name;
+      const sub = document.createElement('div');
+      sub.className = 'sub';
+      sub.textContent = 'Partage d\'écran (VNC)';
+      li.append(name, sub);
+      li.tabIndex = 0;
+      li.addEventListener('click', () => openSession(t));
+      li.addEventListener('keydown', (e) => { if (e.key === 'Enter') openSession(t); });
+      list.append(li);
+    }
+  } catch {
+    setStatus('Passerelle injoignable. Vérifie le réseau ou le VPN.');
+  }
+}
+
+function askCredentials(types) {
+  return new Promise((resolve) => {
+    const dlg = $('dlg-cred');
+    const form = $('form-cred');
+    form.reset();
+    form.elements.username.closest('label').hidden = !types.includes('username');
+    dlg.onclose = () => resolve(dlg.returnValue === 'ok' ? { username: form.elements.username.value, password: form.elements.password.value } : null);
+    dlg.showModal();
   });
 }
 
-function openMachine(i) {
-  editing = i;
-  const form = $('form-machine');
-  form.reset();
-  const m = i >= 0 ? machines[i] : { protocol: 'vnc' };
-  for (const [k, v] of Object.entries(m)) if (form.elements[k]) form.elements[k].value = v ?? '';
-  $('dlg-machine').showModal();
-}
-
-$('btn-add').addEventListener('click', () => openMachine(-1));
-$('btn-save').addEventListener('click', (e) => {
-  const f = $('form-machine');
-  if (!f.reportValidity()) { e.preventDefault(); return; }
-  const data = Object.fromEntries(new FormData(f));
-  data.port = data.port ? Number(data.port) : '';
-  if (editing >= 0) machines[editing] = data; else machines.push(data);
-  save(KEY_MACHINES, machines);
-  render();
-});
-
-function connect(i) {
-  const m = machines[i];
+async function openSession(target) {
   $('machines').hidden = true;
   $('session').hidden = false;
-  $('session-title').textContent = m.name;
-  $('session-state').textContent = 'Hors ligne';
-  // TODO : ouvrir la connexion WebSocket vers la passerelle (réglage gateway) et transmettre le protocole.
+  $('session-title').textContent = target.name;
+  setState('Connexion…');
+  const RFBClass = await loadRfb();
+  const token = localStorage.getItem(KEY_TOKEN) || '';
+  const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const url = `${scheme}//${location.host}/ws/vnc/${encodeURIComponent(target.id)}?token=${encodeURIComponent(token)}`;
+  if (rfb) rfb.disconnect();
+  rfb = new RFBClass($('screen'), url, { wsProtocols: ['binary'] });
+  rfb.scaleViewport = true;
+  rfb.resizeSession = false;
+  rfb.addEventListener('credentialsrequired', async (e) => {
+    const creds = await askCredentials(e.detail.types);
+    if (creds) rfb.sendCredentials(creds); else rfb.disconnect();
+  });
+  rfb.addEventListener('connect', () => setState('Connecté'));
+  rfb.addEventListener('securityfailure', (e) => setState(`Échec d'authentification (${e.detail.reason || 'refusé'})`));
+  rfb.addEventListener('disconnect', (e) => setState(e.detail.clean ? 'Déconnecté' : 'Connexion perdue'));
 }
 
+function setState(text) { $('session-state').textContent = text; }
+
 $('btn-back').addEventListener('click', () => {
+  if (rfb) rfb.disconnect();
+  rfb = null;
   $('session').hidden = true;
   $('machines').hidden = false;
 });
 
 $('btn-settings').addEventListener('click', () => {
-  $('dlg-settings').querySelector('input[name=gateway]').value = localStorage.getItem(KEY_GATEWAY) || '';
+  $('dlg-settings').querySelector('input[name=token]').value = localStorage.getItem(KEY_TOKEN) || '';
   $('dlg-settings').showModal();
 });
 $('btn-save-settings').addEventListener('click', () => {
-  const v = $('dlg-settings').querySelector('input[name=gateway]').value.trim();
-  if (v) localStorage.setItem(KEY_GATEWAY, v); else localStorage.removeItem(KEY_GATEWAY);
+  const v = $('dlg-settings').querySelector('input[name=token]').value.trim();
+  if (v) localStorage.setItem(KEY_TOKEN, v); else localStorage.removeItem(KEY_TOKEN);
+  setTimeout(loadTargets, 0);
 });
 
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
-render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+loadTargets();

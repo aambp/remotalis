@@ -1,0 +1,5 @@
+# Remplacer "localhost" par le nom d'hôte du NAS ou un domaine. Caddy fournit le HTTPS (certificat interne si pas de domaine public).
+localhost {
+  tls internal
+  reverse_proxy gateway:6080
+}

@@ -1,0 +1,25 @@
+# Déploiement sur le NAS. Ne pas exposer 6080 sur Internet : passer par le VPN ou un reverse proxy HTTPS.
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    environment:
+      REMOTALIS_TOKEN: ${REMOTALIS_TOKEN:?définir dans .env}
+    volumes:
+      - ./config/targets.json:/config/targets.json:ro
+    restart: unless-stopped
+    networks: [remotalis]
+  caddy:
+    image: caddy:2
+    ports: ["8443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [gateway]
+    restart: unless-stopped
+    networks: [remotalis]
+volumes:
+  caddy-data:
+networks:
+  remotalis:
