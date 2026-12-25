@@ -66,6 +66,8 @@ async function openSession(target) {
   const url = `${scheme}//${location.host}/ws/vnc/${encodeURIComponent(target.id)}?token=${encodeURIComponent(token)}`;
   if (rfb) rfb.disconnect();
   rfb = new RFBClass($('screen'), url, { wsProtocols: ['binary'] });
+  // Cible Mac avec compte : n'accepter que l'authentification Apple (type 30), sinon échec explicite.
+  if (target.auth === 'ard') rfb._isSupportedSecurityType = (t) => t === 30;
   rfb.scaleViewport = true;
   rfb.resizeSession = false;
   rfb.addEventListener('credentialsrequired', async (e) => {

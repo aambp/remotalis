@@ -1,3 +1,15 @@
 [
-  { "id": "mac-salon", "name": "Mac (exemple)", "host": "192.0.2.10", "port": 5900 }
+  {
+    "id": "mac-salon",
+    "name": "Mac (exemple)",
+    "host": "192.0.2.10",
+    "port": 5900,
+    "auth": "ard"
+  },
+  {
+    "id": "pc-bureau",
+    "name": "PC (exemple)",
+    "host": "192.0.2.20",
+    "port": 5900
+  }
 ]

@@ -1,6 +1,6 @@
 // Cache de la coquille de l'appli uniquement. Les sessions distantes ne sont jamais mises en cache.
 const CACHE = 'remotalis-web-v1';
-const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icons/icon.svg'];
+const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-180.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));

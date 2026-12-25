@@ -23,7 +23,8 @@ export function loadTargets(file) {
   for (const t of raw) {
     if (!/^[a-z0-9-]{1,40}$/.test(t.id)) throw new Error(`identifiant invalide : ${t.id}`);
     if (!t.host || !Number.isInteger(t.port) || t.port < 1 || t.port > 65535) throw new Error(`cible invalide : ${t.id}`);
-    map.set(t.id, { id: t.id, name: t.name || t.id, host: t.host, port: t.port });
+    if (t.auth !== undefined && t.auth !== "ard") throw new Error(`auth inconnue : ${t.id}`);
+    map.set(t.id, { id: t.id, name: t.name || t.id, host: t.host, port: t.port, auth: t.auth || "" });
   }
   return map;
 }
@@ -44,7 +45,7 @@ export function createGateway({ token, targets, webDir = path.resolve(HERE, '../
     if (url.pathname === '/api/targets') {
       const auth = req.headers.authorization || '';
       if (!tokenOk(auth.replace(/^Bearer /, ''), token)) { res.writeHead(401).end(); return; }
-      const list = [...targets.values()].map(({ id, name }) => ({ id, name }));
+      const list = [...targets.values()].map(({ id, name, auth }) => ({ id, name, auth }));
       res.writeHead(200, { 'content-type': MIME['.json'], 'cache-control': 'no-store' }).end(JSON.stringify(list));
       return;
     }
