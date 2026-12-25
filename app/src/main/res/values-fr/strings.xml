@@ -339,4 +339,10 @@
     <string name="history_kind_paste">Collé</string>
     <string name="history_kind_command">Commande</string>
     <string name="history_kind_connect">Connexion</string>
+    <string name="vnc_shortcuts">Raccourcis</string>
+    <string name="vnc_shortcut_cad">Ctrl+Alt+Suppr</string>
+    <string name="vnc_shortcut_alt_tab">Alt+Tab</string>
+    <string name="vnc_shortcut_cmd_space">Cmd+Espace</string>
+    <string name="vnc_shortcut_escape">Échap (Retour Android)</string>
+    <string name="vnc_shortcut_home">Pos1 (Accueil Android)</string>
 </resources>

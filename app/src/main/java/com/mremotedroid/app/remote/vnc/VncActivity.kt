@@ -49,6 +49,7 @@ class VncActivity : ComponentActivity(), VncView.Listener {
     private val session: VncSession? get() = current.value
     private var promptDialog: AlertDialog? = null
     private lateinit var keyPanel: KeyPanel
+    private lateinit var touchpadButton: android.widget.ImageButton
     private val modifiers = StickyModifiers { keyPanel }
     private var imeShown = false
 
@@ -168,6 +169,8 @@ class VncActivity : ComponentActivity(), VncView.Listener {
                 .apply { topMargin = SessionUi.dp(this@VncActivity, 16) })
         }
         frame.addView(statusBox, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        frame.addView(buildSideButtons())
+        showTouchpadState()
         root.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         keyPanel = KeyPanel(this).apply {
@@ -175,7 +178,6 @@ class VncActivity : ComponentActivity(), VncView.Listener {
                 KeyPanel.desktopMainKeys(), KeyPanel.desktopTabs(this@VncActivity),
                 listOf(
                     Key.action(ACTION_FIT, CoreR.drawable.ic_session_fit, CoreR.string.menu_fit_screen),
-                    Key.action(ACTION_TOUCHPAD, R.drawable.ic_touchpad, R.string.vnc_touchpad),
                     Key.action(ACTION_CLIPBOARD, R.drawable.ic_key_paste, R.string.vnc_send_clipboard),
                     Key.action(ACTION_DISCONNECT, R.drawable.ic_disconnect, R.string.vnc_disconnect)
                 ),
@@ -217,7 +219,6 @@ class VncActivity : ComponentActivity(), VncView.Listener {
         override fun onPanelAction(action: Int) = when (action) {
             KeyPanel.ACTION_KEYBOARD -> toggleKeyboard()
             ACTION_FIT -> vncView.resetZoom()
-            ACTION_TOUCHPAD -> toggleTouchpad()
             ACTION_DISCONNECT -> SessionUi.confirmDisconnect(this@VncActivity, session?.state?.value !is VncSession.State.Ended) { closeSession() }
             else -> sendClipboard()
         }
@@ -231,6 +232,7 @@ class VncActivity : ComponentActivity(), VncView.Listener {
     /** Switches between touching the desktop directly and a touchpad with a visible cursor. */
     private fun toggleTouchpad() {
         vncView.touchpadMode = !vncView.touchpadMode
+        showTouchpadState()
         val text = if (vncView.touchpadMode) R.string.vnc_touchpad_on else R.string.vnc_touchpad_off
         android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show()
     }
@@ -253,6 +255,69 @@ class VncActivity : ComponentActivity(), VncView.Listener {
         else {
             vncView.requestFocus()
             imm.showSoftInput(vncView, InputMethodManager.SHOW_IMPLICIT)
+        }
+    }
+
+    /** Keys that a phone cannot type: Ctrl+Alt+Delete, Alt+Tab, Cmd+Space, and Android's Back and Home. */
+    private fun showShortcuts() {
+        val shortcuts = listOf(
+            R.string.vnc_shortcut_cad to intArrayOf(Keysyms.CONTROL_L, Keysyms.ALT_L, Keysyms.DELETE),
+            R.string.vnc_shortcut_alt_tab to intArrayOf(Keysyms.ALT_L, Keysyms.TAB),
+            R.string.vnc_shortcut_cmd_space to intArrayOf(Keysyms.SUPER_L, SPACE),
+            R.string.vnc_shortcut_escape to intArrayOf(Keysyms.ESCAPE),
+            R.string.vnc_shortcut_home to intArrayOf(Keysyms.HOME),
+        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.vnc_shortcuts)
+            .setItems(shortcuts.map { getString(it.first) }.toTypedArray()) { _, i -> sendCombo(shortcuts[i].second) }
+            .show()
+    }
+
+    /** Presses the keys in order and releases them in reverse. */
+    private fun sendCombo(keys: IntArray) {
+        val s = session ?: return
+        keys.forEach { s.key(it, true) }
+        keys.reversed().forEach { s.key(it, false) }
+    }
+
+    /** Lights the touchpad button while the touchpad is on. */
+    private fun showTouchpadState() {
+        touchpadButton.background = circle(if (vncView.touchpadMode) 0xCC1E88E5.toInt() else 0x88000000.toInt())
+    }
+
+    private fun circle(color: Int) = android.graphics.drawable.GradientDrawable().apply {
+        shape = android.graphics.drawable.GradientDrawable.OVAL
+        setColor(color)
+    }
+
+    /**
+     * Keyboard and touchpad, one above the other at the right edge of the session. They stay
+     * there when the keyboard opens, so switching between the two needs no panel.
+     */
+    private fun buildSideButtons(): android.view.View {
+        val pad = SessionUi.dp(this, 10)
+        fun button(icon: Int, label: Int, onClick: () -> Unit) = android.widget.ImageButton(this).apply {
+            setImageResource(icon)
+            contentDescription = getString(label)
+            scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+            setPadding(pad, pad, pad, pad)
+            background = circle(0x88000000.toInt())
+            setOnClickListener { onClick() }
+        }
+        touchpadButton = button(R.drawable.ic_touchpad, R.string.vnc_touchpad) { toggleTouchpad() }
+        val keyboardButton = button(CoreR.drawable.ic_key_keyboard, CoreR.string.key_panel_keyboard) { toggleKeyboard() }
+        val shortcutsButton = button(R.drawable.ic_key_snippets, R.string.vnc_shortcuts) { showShortcuts() }
+        val size = SessionUi.dp(this, 48)
+        val gap = SessionUi.dp(this, 10)
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(keyboardButton, LinearLayout.LayoutParams(size, size).apply { bottomMargin = gap })
+            addView(touchpadButton, LinearLayout.LayoutParams(size, size).apply { bottomMargin = gap })
+            addView(shortcutsButton, LinearLayout.LayoutParams(size, size))
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.END or Gravity.BOTTOM
+            ).apply { setMargins(0, 0, gap, gap) }
         }
     }
 
@@ -305,7 +370,7 @@ class VncActivity : ComponentActivity(), VncView.Listener {
     private companion object {
         const val ACTION_FIT = KeyPanel.ACTION_CUSTOM
         const val ACTION_CLIPBOARD = KeyPanel.ACTION_CUSTOM + 1
-        const val ACTION_TOUCHPAD = KeyPanel.ACTION_CUSTOM + 2
         const val ACTION_DISCONNECT = KeyPanel.ACTION_CUSTOM + 3
+        const val SPACE = 0x20
     }
 }
