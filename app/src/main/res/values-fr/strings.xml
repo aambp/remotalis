@@ -322,4 +322,12 @@
     <string name="vnc_account_title">Compte du Mac</string>
     <string name="vnc_user_needed">Ce Mac demande un identifiant. Revenez à la machine, touchez Modifier, puis saisissez le nom de votre compte Mac et son mot de passe.</string>
     <string name="add_windows_hint">Un PC Windows manque ? Activez le Bureau à distance dans ses Paramètres, rubrique Système. Windows Famille ne le propose pas.</string>
+    <string name="update_title">Mise à jour disponible</string>
+    <string name="update_message">Remotalis %1$s est prêt. Vos connexions et réglages sont conservés.</string>
+    <string name="update_install">Installer</string>
+    <string name="update_later">Plus tard</string>
+    <string name="update_check">Vérifier les mises à jour</string>
+    <string name="update_uptodate">Remotalis est à jour.</string>
+    <string name="update_downloading">Téléchargement de la mise à jour…</string>
+    <string name="update_failed">Impossible de vérifier ou de télécharger la mise à jour.</string>
 </resources>

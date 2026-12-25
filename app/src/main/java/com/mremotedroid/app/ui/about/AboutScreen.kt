@@ -36,6 +36,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mremotedroid.app.R
+import com.mremotedroid.app.update.AppUpdate
+import androidx.activity.ComponentActivity
 
 const val SOURCE_URL = "https://github.com/aambp/remotalis"
 const val PRIVACY_URL = "https://github.com/aambp/remotalis/blob/main/PRIVACY.md"
@@ -166,6 +168,9 @@ fun AboutScreen(onBack: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     LinkButton(stringResource(R.string.about_source)) { openUrl(context, SOURCE_URL) }
                     LinkButton(stringResource(R.string.about_privacy)) { openUrl(context, PRIVACY_URL) }
+                    LinkButton(stringResource(R.string.update_check)) {
+                        (context as? ComponentActivity)?.let { AppUpdate.checkNow(it) }
+                    }
                 }
             }
             item {

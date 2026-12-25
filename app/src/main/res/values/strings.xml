@@ -331,4 +331,12 @@
     <string name="vnc_account_title">Mac account</string>
     <string name="vnc_user_needed">This Mac needs a user name. Go back to the machine, tap Edit and enter the name of your Mac account and its password.</string>
     <string name="add_windows_hint">A Windows PC is missing? Turn on Remote Desktop in its Settings, under System. Windows Home does not offer it.</string>
+    <string name="update_title">Update available</string>
+    <string name="update_message">Remotalis %1$s is ready. Your connections and settings are kept.</string>
+    <string name="update_install">Install</string>
+    <string name="update_later">Later</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_uptodate">Remotalis is up to date.</string>
+    <string name="update_downloading">Downloading the update…</string>
+    <string name="update_failed">Could not check or download the update.</string>
 </resources>
