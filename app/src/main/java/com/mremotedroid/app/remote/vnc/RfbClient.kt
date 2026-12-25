@@ -295,6 +295,10 @@ class RfbClient(
 
     /** Apple Remote Desktop (type 30): Diffie-Hellman, then AES-128-ECB of user and password. */
     private fun ardAuth() {
+        // no stored account: ask for it now, the user is in front of the screen
+        val account: Pair<String, String?> = if (username.isBlank()) {
+            listener.requestAccount() ?: throw UserNameNeededException()
+        } else username to null
         val generator = input.readUnsignedShort()
         val keyLength = input.readUnsignedShort()
         val prime = ByteArray(keyLength).also { input.readFully(it) }
@@ -313,12 +317,8 @@ class RfbClient(
             System.arraycopy(bytes, 0, credentials, offset, n)
             credentials[offset + n] = 0
         }
-        // no stored account: ask for it here, the user is in front of the screen
-        val (user, pass) = if (username.isBlank()) {
-            listener.requestAccount() ?: throw UserNameNeededException()
-        } else username to secret()
-        put(user, 0)
-        put(pass, 64)
+        put(account.first, 0)
+        put(account.second ?: secret(), 64)
         val cipher = Cipher.getInstance("AES/ECB/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"))
         output.write(cipher.doFinal(credentials))

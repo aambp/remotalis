@@ -73,6 +73,9 @@ abstract class RemoteSession(val nodeId: String, val title: String, val tag: Str
 
     abstract fun disconnect()
 
+    /** Ended sessions stay listed until opened again: a new connection must not reuse their window. */
+    open val ended: Boolean get() = false
+
     companion object {
         private val NEXT_ID = AtomicLong(0)
         private const val PROMPT_TIMEOUT_MIN = 5L

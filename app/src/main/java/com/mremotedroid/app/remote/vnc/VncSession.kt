@@ -7,6 +7,7 @@ import com.freerdp.freerdpcore.services.ServerCertificates
 import android.content.Context
 import android.util.Log
 import com.mremotedroid.app.R
+import com.mremotedroid.app.launch.EmbeddedRdpLauncher
 import com.mremotedroid.app.remote.Prompt
 import com.mremotedroid.app.remote.RemoteSession
 import com.mremotedroid.app.remote.ssh.SshConnect
@@ -86,7 +87,13 @@ class VncSession(
         override fun requestPassword(): String? = ask(Prompt.Secret(null)) as? String
 
         @Suppress("UNCHECKED_CAST")
-        override fun requestAccount(): Pair<String, String>? = ask(Prompt.Account) as? Pair<String, String>
+        override fun requestAccount(): Pair<String, String>? =
+            (ask(Prompt.Account) as? Pair<String, String>)?.also { (user, pass) ->
+                // a reconnect in the same window must keep the account that was typed
+                origin = origin?.let { (node, l) ->
+                    node to EmbeddedRdpLauncher.Login(user, l.domain, pass, l.gatewayPassword, l.privateKey, l.tunnel)
+                }
+            }
 
         override fun acceptCertificate(chain: Array<X509Certificate>) = checkCertificate(chain)
     })
@@ -160,6 +167,8 @@ class VncSession(
     fun pointer(x: Int, y: Int, buttons: Int) = client.pointer(x, y, buttons)
     fun key(keysym: Int, down: Boolean) = client.key(keysym, down)
     fun sendClipboard(text: String) = client.clipboard(text)
+
+    override val ended: Boolean get() = _state.value is State.Ended
 
     override fun disconnect() {
         closed = true

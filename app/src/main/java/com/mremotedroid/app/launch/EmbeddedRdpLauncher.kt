@@ -36,6 +36,8 @@ object EmbeddedRdpLauncher {
     fun reopen(context: Context, node: NodeEntity): Boolean {
         if (!ActiveSessions.isOpen(node.id)) return false
         val tag = ActiveSessions.tagFor(node.id)
+        // an ended session would show its old error again: connect afresh with the saved login
+        if (RemoteSessions.find(tag)?.ended == true) return false
         val window = RemoteSessions.find(tag)?.let { activityFor(node) }
         context.startActivity(
             if (window != null) RemoteSessions.intent(context, window, tag) else SessionIntents.reopen(context, tag)
