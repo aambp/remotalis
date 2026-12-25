@@ -339,4 +339,10 @@
     <string name="history_kind_paste">Collé</string>
     <string name="history_kind_command">Commande</string>
     <string name="history_kind_connect">Connexion</string>
+    <string name="settings_app_lock">Verrouiller l\'appli à l\'ouverture</string>
+    <string name="settings_app_lock_hint">Demander l\'empreinte, le visage ou le verrouillage de l\'écran à l\'ouverture de l\'appli, et de nouveau après 30 secondes en arrière-plan</string>
+    <string name="settings_app_lock_needs_credential">Configurez d\'abord une empreinte ou un verrouillage de l\'écran sur cet appareil</string>
+    <string name="lock_title">Remotalis est verrouillée</string>
+    <string name="lock_unlock">Déverrouiller</string>
+    <string name="lock_no_prompt">Impossible d\'afficher la demande : touchez Déverrouiller pour réessayer</string>
 </resources>

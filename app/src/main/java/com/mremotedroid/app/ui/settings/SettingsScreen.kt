@@ -72,6 +72,7 @@ fun SettingsScreen(settings: AppSettings, repo: ConnectionRepository, onBack: ()
     // re-read after a restored backup changed them
     var generation by remember { mutableStateOf(0) }
     var biometric by remember { mutableStateOf(settings.biometricLock) }
+    var appLock by remember { mutableStateOf(settings.appLock) }
     var certificates by remember(generation) { mutableStateOf(SessionIntents.isCheckCertificates(context)) }
     var hideContent by remember(generation) { mutableStateOf(SessionIntents.isHideContent(context)) }
     var screenOn by remember(generation) { mutableStateOf(SessionIntents.isKeepScreenOn(context)) }
@@ -162,6 +163,19 @@ fun SettingsScreen(settings: AppSettings, repo: ConnectionRepository, onBack: ()
                         settings.biometricLock = false
                         biometric = false
                     }
+                }
+            }
+            SwitchRow(R.string.settings_app_lock, R.string.settings_app_lock_hint, appLock) { on ->
+                when {
+                    !on -> {
+                        settings.appLock = false
+                        appLock = false
+                    }
+                    activity != null && BiometricGate.isAvailable(activity) -> {
+                        settings.appLock = true
+                        appLock = true
+                    }
+                    else -> Toast.makeText(context, R.string.settings_app_lock_needs_credential, Toast.LENGTH_LONG).show()
                 }
             }
             SwitchRow(R.string.settings_certificates, R.string.settings_certificates_hint, certificates) {
