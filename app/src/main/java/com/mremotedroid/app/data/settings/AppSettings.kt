@@ -25,7 +25,13 @@ class AppSettings(context: Context) {
         get() = prefs.getString(KEY_SORT, "").orEmpty()
         set(value) = prefs.edit().putString(KEY_SORT, value).apply()
 
+    /** Whether pasted texts, saved commands and connections are recorded in the history. */
+    var historyEnabled: Boolean
+        get() = prefs.getBoolean(KEY_HISTORY, true)
+        set(value) = prefs.edit().putBoolean(KEY_HISTORY, value).apply()
+
     private companion object {
+        const val KEY_HISTORY = "history_enabled"
         const val KEY_BIOMETRIC_LOCK = "biometric_lock"
         const val KEY_REACHABILITY = "reachability"
         const val KEY_SORT = "sort"

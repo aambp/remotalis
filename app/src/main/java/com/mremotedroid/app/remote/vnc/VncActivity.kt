@@ -6,6 +6,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.CoroutineScope
 import com.mremotedroid.app.launch.EmbeddedRdpLauncher
 import com.mremotedroid.app.data.db.NodeEntity
+import com.mremotedroid.app.data.history.HistoryKind
+import com.mremotedroid.app.data.history.HistoryStore
 import com.freerdp.freerdpcore.presentation.SessionIntents
 import android.app.AlertDialog
 import android.content.ClipData
@@ -237,7 +239,10 @@ class VncActivity : ComponentActivity(), VncView.Listener {
     private fun sendClipboard() {
         val clip = getSystemService(ClipboardManager::class.java).primaryClip ?: return
         val text = clip.getItemAt(0)?.coerceToText(this)?.toString() ?: return
-        session?.sendClipboard(text)
+        session?.let {
+            it.sendClipboard(text)
+            HistoryStore.get(this).add(HistoryKind.PASTE, it.title, text)
+        }
         android.widget.Toast.makeText(this, R.string.vnc_clipboard_sent, android.widget.Toast.LENGTH_SHORT).show()
     }
 
