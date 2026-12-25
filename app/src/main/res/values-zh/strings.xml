@@ -156,6 +156,9 @@
     <string name="field_mac">MAC 地址（网络唤醒）</string>
     <string name="hint_mac">可从连接菜单唤醒这台计算机。</string>
     <string name="wol_bad_mac">MAC 地址无效</string>
+    <string name="field_wol_broadcast">广播地址（网络唤醒）</string>
+    <string name="hint_wol_broadcast">可选。计算机所在的网络，用于从其他网络（VPN）唤醒。例如：192.168.1.255</string>
+    <string name="wol_bad_broadcast">广播地址无效</string>
     <string name="wol_sent">已向 %1$s 发送网络唤醒</string>
     <string name="action_wake">唤醒（网络唤醒）</string>
     <string name="menu_reachability">服务器可用性</string>

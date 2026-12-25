@@ -138,6 +138,7 @@
     <string name="ssh_copied">Copied</string>
     <string name="vnc_unsupported_security">The server asks for a security type the app does not support (%1$s). Allow VNC password or TLS authentication in the server settings.</string>
     <string name="vnc_clipboard_sent">Clipboard sent to the server: paste it there with Ctrl+V</string>
+    <string name="vnc_clipboard_sent_mac">Clipboard sent to the Mac: paste it there with Cmd+V</string>
     <string name="hostkey_new_title">New server</string>
     <string name="hostkey_new_message">%1$s\nKey %2$s:\n%3$s\n\nIf you are not sure, check the fingerprint with the server administrator. Trust this key and connect?</string>
     <string name="hostkey_changed_title">Server key changed!</string>
@@ -165,6 +166,9 @@
     <string name="field_mac">MAC address (Wake-on-LAN)</string>
     <string name="hint_mac">Lets you wake the computer from the connection menu.</string>
     <string name="wol_bad_mac">Invalid MAC address</string>
+    <string name="field_wol_broadcast">Broadcast address (Wake-on-LAN)</string>
+    <string name="hint_wol_broadcast">Optional. The network of the computer, for waking it from another network (VPN). Example: 192.168.1.255</string>
+    <string name="wol_bad_broadcast">Invalid broadcast address</string>
     <string name="wol_sent">Wake-on-LAN sent to %1$s</string>
     <string name="action_wake">Wake up (Wake-on-LAN)</string>
     <string name="menu_reachability">Server availability</string>
@@ -331,6 +335,14 @@
     <string name="vnc_account_title">Mac account</string>
     <string name="vnc_user_needed">This Mac needs a user name. Go back to the machine, tap Edit and enter the name of your Mac account and its password.</string>
     <string name="add_windows_hint">A Windows PC is missing? Turn on Remote Desktop in its Settings, under System. Windows Home does not offer it.</string>
+    <string name="update_title">Update available</string>
+    <string name="update_message">Remotalis %1$s is ready. Your connections and settings are kept.</string>
+    <string name="update_install">Install</string>
+    <string name="update_later">Later</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_uptodate">Remotalis is up to date.</string>
+    <string name="update_downloading">Downloading the update…</string>
+    <string name="update_failed">Could not check or download the update.</string>
     <string name="vnc_touchpad">Touchpad mode</string>
     <string name="vnc_touchpad_on">Touchpad mode: one finger moves the cursor, a tap clicks it, two fingers scroll, a two-finger tap is a right click, touch and hold then move to drag.</string>
     <string name="vnc_touchpad_off">Screen mode: touch the desktop where you want to click.</string>
@@ -348,4 +360,16 @@
     <string name="history_kind_paste">Pasted</string>
     <string name="history_kind_command">Command</string>
     <string name="history_kind_connect">Connected</string>
+    <string name="vnc_shortcuts">Shortcuts</string>
+    <string name="vnc_shortcut_cad">Ctrl+Alt+Delete</string>
+    <string name="vnc_shortcut_alt_tab">Alt+Tab</string>
+    <string name="vnc_shortcut_cmd_space">Cmd+Space</string>
+    <string name="vnc_shortcut_escape">Escape (Android Back)</string>
+    <string name="vnc_shortcut_home">Home (Android Home)</string>
+    <string name="settings_app_lock">Lock the app when it opens</string>
+    <string name="settings_app_lock_hint">Ask for fingerprint, face or screen lock when the app opens, and again after 30 seconds in the background</string>
+    <string name="settings_app_lock_needs_credential">Set up a fingerprint or a screen lock on this device first</string>
+    <string name="lock_title">Remotalis is locked</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_no_prompt">Cannot show the unlock prompt: tap Unlock to try again</string>
 </resources>

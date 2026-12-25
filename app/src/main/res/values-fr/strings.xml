@@ -129,6 +129,7 @@
     <string name="ssh_copied">Copié</string>
     <string name="vnc_unsupported_security">Le serveur demande un type de sécurité non pris en charge (%1$s). Autorisez l’authentification par mot de passe VNC ou TLS dans les réglages du serveur.</string>
     <string name="vnc_clipboard_sent">Presse-papiers envoyé au serveur : collez-le avec Ctrl+V</string>
+    <string name="vnc_clipboard_sent_mac">Presse-papiers envoyé au Mac : collez-le avec Cmd+V</string>
     <string name="hostkey_new_title">Nouveau serveur</string>
     <string name="hostkey_new_message">%1$s\nClé %2$s :\n%3$s\n\nEn cas de doute, vérifiez l’empreinte avec l’administrateur du serveur. Faire confiance à cette clé et se connecter ?</string>
     <string name="hostkey_changed_title">La clé du serveur a changé !</string>
@@ -156,6 +157,9 @@
     <string name="field_mac">Adresse MAC (Wake-on-LAN)</string>
     <string name="hint_mac">Permet d\'allumer l\'ordinateur depuis le menu de la connexion.</string>
     <string name="wol_bad_mac">Adresse MAC non valide</string>
+    <string name="field_wol_broadcast">Adresse de diffusion (Wake-on-LAN)</string>
+    <string name="hint_wol_broadcast">Facultatif. Le réseau de l\'ordinateur, pour le réveiller depuis un autre réseau (VPN). Exemple : 192.168.1.255</string>
+    <string name="wol_bad_broadcast">Adresse de diffusion non valide</string>
     <string name="wol_sent">Wake-on-LAN envoyé à %1$s</string>
     <string name="action_wake">Réveiller (Wake-on-LAN)</string>
     <string name="menu_reachability">Disponibilité des serveurs</string>
@@ -322,6 +326,14 @@
     <string name="vnc_account_title">Compte du Mac</string>
     <string name="vnc_user_needed">Ce Mac demande un identifiant. Revenez à la machine, touchez Modifier, puis saisissez le nom de votre compte Mac et son mot de passe.</string>
     <string name="add_windows_hint">Un PC Windows manque ? Activez le Bureau à distance dans ses Paramètres, rubrique Système. Windows Famille ne le propose pas.</string>
+    <string name="update_title">Mise à jour disponible</string>
+    <string name="update_message">Remotalis %1$s est prêt. Vos connexions et réglages sont conservés.</string>
+    <string name="update_install">Installer</string>
+    <string name="update_later">Plus tard</string>
+    <string name="update_check">Vérifier les mises à jour</string>
+    <string name="update_uptodate">Remotalis est à jour.</string>
+    <string name="update_downloading">Téléchargement de la mise à jour…</string>
+    <string name="update_failed">Impossible de vérifier ou de télécharger la mise à jour.</string>
     <string name="vnc_touchpad">Pavé tactile</string>
     <string name="vnc_touchpad_on">Pavé tactile : un doigt déplace le curseur, un tap clique, deux doigts défilent, un tap à deux doigts fait un clic droit, appui long puis déplacement pour glisser.</string>
     <string name="vnc_touchpad_off">Mode écran : touchez le bureau à l\'endroit où vous voulez cliquer.</string>
@@ -339,4 +351,16 @@
     <string name="history_kind_paste">Collé</string>
     <string name="history_kind_command">Commande</string>
     <string name="history_kind_connect">Connexion</string>
+    <string name="vnc_shortcuts">Raccourcis</string>
+    <string name="vnc_shortcut_cad">Ctrl+Alt+Suppr</string>
+    <string name="vnc_shortcut_alt_tab">Alt+Tab</string>
+    <string name="vnc_shortcut_cmd_space">Cmd+Espace</string>
+    <string name="vnc_shortcut_escape">Échap (Retour Android)</string>
+    <string name="vnc_shortcut_home">Pos1 (Accueil Android)</string>
+    <string name="settings_app_lock">Verrouiller l\'appli à l\'ouverture</string>
+    <string name="settings_app_lock_hint">Demander l\'empreinte, le visage ou le verrouillage de l\'écran à l\'ouverture de l\'appli, et de nouveau après 30 secondes en arrière-plan</string>
+    <string name="settings_app_lock_needs_credential">Configurez d\'abord une empreinte ou un verrouillage de l\'écran sur cet appareil</string>
+    <string name="lock_title">Remotalis est verrouillée</string>
+    <string name="lock_unlock">Déverrouiller</string>
+    <string name="lock_no_prompt">Impossible d\'afficher la demande : touchez Déverrouiller pour réessayer</string>
 </resources>

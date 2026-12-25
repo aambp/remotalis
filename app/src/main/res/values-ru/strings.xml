@@ -156,6 +156,9 @@
     <string name="field_mac">MAC-адрес (Wake-on-LAN)</string>
     <string name="hint_mac">Позволяет включить компьютер из меню подключения.</string>
     <string name="wol_bad_mac">Неверный MAC-адрес</string>
+    <string name="field_wol_broadcast">Широковещательный адрес (Wake-on-LAN)</string>
+    <string name="hint_wol_broadcast">Необязательно. Сеть компьютера, чтобы включить его из другой сети (VPN). Пример: 192.168.1.255</string>
+    <string name="wol_bad_broadcast">Неверный широковещательный адрес</string>
     <string name="wol_sent">Сигнал включения отправлен: %1$s</string>
     <string name="action_wake">Включить (Wake-on-LAN)</string>
     <string name="menu_reachability">Доступность серверов</string>

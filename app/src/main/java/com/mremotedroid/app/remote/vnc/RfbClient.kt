@@ -69,6 +69,10 @@ class RfbClient(
     private val writer = Executors.newSingleThreadExecutor()
     @Volatile private var closed = false
 
+    /** True once the server has chosen Apple Remote Desktop authentication, that is a Mac. */
+    @Volatile var isMac = false
+        private set
+
     var width = 0
         private set
     var height = 0
@@ -201,6 +205,8 @@ class RfbClient(
                 checkSecurityResult(version)
             }
             SEC_ARD -> {
+                // only macOS Screen Sharing offers Apple Remote Desktop authentication
+                isMac = true
                 ardAuth()
                 val result = runCatching { checkSecurityResult(version) }
                 if (result.exceptionOrNull() is AuthException && types.contains(SEC_VNC)) accountRefused = true
@@ -283,6 +289,7 @@ class RfbClient(
      * no tunnel, then VNC password (2) or None (1); the rest is the usual exchange.
      */
     private fun tight() {
+        tightActive = true
         val tunnels = input.readInt()
         if (tunnels < 0 || tunnels > MAX_TIGHT_CAPABILITIES) throw IOException("bad tunnel count")
         capabilities(tunnels)
@@ -380,8 +387,19 @@ class RfbClient(
         val nameLength = input.readInt()
         val name = if (nameLength in 0..4096) ByteArray(nameLength).also { input.readFully(it) }
             .toString(Charsets.UTF_8) else ""
+        if (tightActive) {
+            // Tight extends ServerInit with the server's message, client message and encoding capabilities
+            val messages = input.readUnsignedShort()
+            val clientMessages = input.readUnsignedShort()
+            val encodings = input.readUnsignedShort()
+            input.skipBytes(2) // padding
+            input.readFully(ByteArray(16 * (messages + clientMessages + encodings)))
+        }
         resize(w, h, name)
     }
+
+    /** Set once the Tight security type has been negotiated: it changes ServerInit. */
+    private var tightActive = false
 
     private var desktopName = ""
 
@@ -452,7 +470,7 @@ class RfbClient(
                     input.skipBytes(3)
                     val len = input.readInt()
                     if (len !in 0..MAX_CLIPBOARD) throw IOException("clipboard of $len bytes")
-                    val text = ByteArray(len).also { input.readFully(it) }.toString(Charsets.ISO_8859_1)
+                    val text = ClipboardText.decode(ByteArray(len).also { input.readFully(it) })
                     listener.onClipboard(text)
                 }
                 else -> throw IOException("unknown server message $type")
@@ -739,7 +757,7 @@ class RfbClient(
     }
 
     fun clipboard(text: String) = send {
-        val bytes = text.toByteArray(Charsets.ISO_8859_1)
+        val bytes = ClipboardText.encode(text)
         writeByte(6)
         write(ByteArray(3))
         writeInt(bytes.size)

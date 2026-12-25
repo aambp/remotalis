@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import android.widget.Toast
 import java.io.File
 import androidx.activity.compose.setContent
@@ -21,11 +22,13 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.mremotedroid.app.data.repo.ConnectionRepository
 import com.mremotedroid.app.launch.ConnectionShortcuts
+import com.mremotedroid.app.security.AppLock
 import com.mremotedroid.app.data.settings.AppSettings
 import com.mremotedroid.app.ui.about.AboutScreen
 import com.mremotedroid.app.ui.add.AddScreen
 import com.mremotedroid.app.ui.add.AddViewModel
 import com.mremotedroid.app.ui.health.HealthScreen
+import com.mremotedroid.app.ui.lock.LockScreen
 import com.mremotedroid.app.ui.health.HealthViewModel
 import com.mremotedroid.app.ui.credentials.CredentialsScreen
 import com.mremotedroid.app.ui.credentials.CredentialsViewModel
@@ -36,6 +39,7 @@ import com.mremotedroid.app.ui.edit.EditViewModel
 import com.mremotedroid.app.ui.theme.MRemoteTheme
 import com.mremotedroid.app.ui.tree.ConnectionTreeScreen
 import com.mremotedroid.app.ui.tree.TreeViewModel
+import com.mremotedroid.app.update.AppUpdate
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : FragmentActivity() {
@@ -46,6 +50,16 @@ class MainActivity : FragmentActivity() {
         if (intent?.action == ConnectionShortcuts.ACTION_CONNECT || intent?.action == Intent.ACTION_VIEW) {
             incomingIntent.value = intent
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AppLock.onStarted(settings.appLock, SystemClock.elapsedRealtime())
+    }
+
+    override fun onStop() {
+        AppLock.onStopped(SystemClock.elapsedRealtime())
+        super.onStop()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -61,6 +75,7 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         val repo = (application as MRemoteApp).repository
         settings = AppSettings(this)
+        AppLock.start(settings.appLock)
         setContent { MRemoteTheme { AppNav(repo, settings, incomingIntent) } }
         if (savedInstanceState == null) accept(intent)
         // Not gated on savedInstanceState: after a crash Android restores the task
@@ -73,6 +88,8 @@ class MainActivity : FragmentActivity() {
         )
         // session logs are no longer collected; drop one left by an older version
         File(filesDir, "last_session_log.txt").delete()
+        // a newer release is offered at most once a day, and only after a crash report
+        if (savedInstanceState == null) AppUpdate.checkAtStart(this)
     }
 
     /** Offers to share a saved report file (then deletes it). Returns true if shown. */
@@ -112,6 +129,12 @@ private fun AppNav(
     incomingIntent: MutableStateFlow<Intent?>
 ) {
     val nav = rememberNavController()
+
+    // while locked, the screens are not composed at all: no shortcut or file is acted on yet
+    if (AppLock.locked) {
+        LockScreen(onUnlocked = { AppLock.unlock(SystemClock.elapsedRealtime()) })
+        return
+    }
 
     NavHost(navController = nav, startDestination = "tree") {
         composable("tree") {

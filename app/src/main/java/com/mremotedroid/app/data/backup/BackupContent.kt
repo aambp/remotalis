@@ -73,7 +73,7 @@ data class BackupContent(
             .put("gatewayDomain", n.gatewayDomain).put("gatewayPassword", decrypt(n.gatewayCredentialBlob))
             .put("soundMode", n.soundMode).put("redirectFolder", n.redirectFolder)
             .put("privateKey", decrypt(n.privateKeyBlob)).putOpt("sshTunnelId", n.sshTunnelId)
-            .put("portForwards", n.portForwards).put("macAddress", n.macAddress)
+            .put("portForwards", n.portForwards).put("macAddress", n.macAddress).put("wolBroadcast", n.wolBroadcast)
             .put("description", n.description).putOpt("credentialId", n.credentialId)
             .put("lastConnected", n.lastConnected)
 
@@ -105,6 +105,7 @@ data class BackupContent(
             sshTunnelId = o.optString("sshTunnelId").ifEmpty { null },
             portForwards = o.optString("portForwards"),
             macAddress = o.optString("macAddress"),
+            wolBroadcast = o.optString("wolBroadcast"),
             description = o.optString("description"),
             credentialId = o.optString("credentialId").ifEmpty { null },
             lastConnected = o.optLong("lastConnected")
