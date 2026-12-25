@@ -60,6 +60,20 @@ def shot(name):
     print("picture", name, flush=True)
 
 
+def tap_nth(label, n, timeout=20):
+    """Taps the n-th node (0 = first) whose text or description is exactly this label."""
+    end = time.time() + timeout
+    while time.time() < end:
+        matches = [b for t, d, c, b in nodes() if label in (t, d)]
+        if len(matches) > n:
+            sh(f"input tap {(matches[n][0]+matches[n][2])//2} {(matches[n][1]+matches[n][3])//2}")
+            time.sleep(1.5)
+            return True
+        time.sleep(1)
+    print("NOT FOUND (nth):", label, n, flush=True)
+    return False
+
+
 def type_into(label, text):
     if tap(label):
         sh(f"input text '{text}'")
@@ -72,16 +86,19 @@ start = f"am start -n {PKG}/com.mremotedroid.app.MainActivity"
 sh(start)
 find("Remotalis", 60)
 tap("Ajouter une connexion")
-find("Partage d’écran", 20)
+find("Partage d’écran", 20, part=True)
 shot("20-ajouter-vnc")
-tap("Partage d’écran")
-type_into("Nom", "Bureau demo")
-type_into("Hôte / IP", "10.0.2.2")
-type_into("Mot de passe", "essai")
-shot("21-fiche-vnc")
-tap("Enregistrer")
-tap("Bureau demo")
+# the server is found on the network: its card offers the VNC kind with its own button
+tap("Ajouter")
+time.sleep(3)
+shot("21-liste")
+# the second 10.0.2.2 in the list is the VNC machine (the first is the SSH one)
+tap_nth("10.0.2.2", 1)
+shot("21b-fiche-vnc")
 tap("Ouvrir la session")
+if find("Mot de passe", 8):
+    type_into("Mot de passe", "essai")
+    tap("Se connecter", timeout=5) or tap("OK", timeout=5)
 find("Pavé tactile", 60)
 time.sleep(10)
 shot("22-session-vnc")
