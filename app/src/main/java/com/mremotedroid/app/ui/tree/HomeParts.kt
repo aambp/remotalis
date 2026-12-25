@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Computer
@@ -278,7 +279,7 @@ private fun StatusText(open: Boolean, reach: Reachability.Status?) {
 @Composable
 fun MachineRow(
     node: NodeEntity, open: Boolean, reach: Reachability.Status?, first: Boolean, last: Boolean,
-    onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier
+    onClick: () -> Unit, onLongClick: () -> Unit, onEdit: () -> Unit, modifier: Modifier = Modifier
 ) {
     val top = if (first) 22.dp else 0.dp
     val bottom = if (last) 22.dp else 0.dp
@@ -304,6 +305,13 @@ fun MachineRow(
         }
         Spacer(Modifier.width(8.dp))
         StatusText(open, reach)
+        // always visible: a tap on the row opens its sheet, a long press connects
+        IconButton(onClick = onEdit) {
+            Icon(
+                Icons.Default.MoreVert,
+                contentDescription = stringResource(R.string.action_edit)
+            )
+        }
     }
 }
 

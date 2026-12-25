@@ -492,6 +492,7 @@ fun ConnectionTreeScreen(
                         first = i == 0, last = i == section.machines.lastIndex,
                         onClick = { sheetFor = node.id },
                         onLongClick = { connectWithGate(node) },
+                        onEdit = { onEditConnection(node.id) },
                         modifier = Modifier.animateItem()
                     )
                 }
