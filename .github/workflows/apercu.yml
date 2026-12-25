@@ -37,6 +37,15 @@ jobs:
           sudo systemctl restart ssh
           docker run -d --name site-essai nginx:alpine
           docker create --name sauvegarde-essai nginx:alpine
+      # a throwaway VNC desktop to try, with a throwaway password: "essai"
+      - name: VNC server to try
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb x11vnc xterm
+          Xvfb :99 -screen 0 1280x800x24 &
+          sleep 2
+          DISPLAY=:99 xterm -geometry 90x30+20+20 -e 'echo Bureau de demonstration; sleep 36000' &
+          DISPLAY=:99 x11vnc -forever -shared -rfbport 5900 -passwd essai -bg -o /tmp/x11vnc.log
       - name: APK
         run: chmod +x gradlew && ./gradlew assembleDebug
       - uses: reactivecircus/android-emulator-runner@v2
@@ -51,7 +60,8 @@ jobs:
           script: |
             mkdir -p apercu
             adb install app/build/outputs/apk/debug/app-x86_64-debug.apk
-            python3 tools/apercu.py
+            python3 tools/apercu.py || echo "RDP and SSH pictures failed"
+            python3 tools/apercu_vnc.py
       # test data only; the branch holds just the latest pictures
       - name: Keep the pictures
         if: always()
