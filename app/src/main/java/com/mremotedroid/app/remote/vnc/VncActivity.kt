@@ -245,7 +245,8 @@ class VncActivity : ComponentActivity(), VncView.Listener {
             it.sendClipboard(text)
             HistoryStore.get(this).add(HistoryKind.PASTE, it.title, text)
         }
-        android.widget.Toast.makeText(this, R.string.vnc_clipboard_sent, android.widget.Toast.LENGTH_SHORT).show()
+        val hint = if (session?.isMac == true) R.string.vnc_clipboard_sent_mac else R.string.vnc_clipboard_sent
+        android.widget.Toast.makeText(this, hint, android.widget.Toast.LENGTH_SHORT).show()
     }
 
     private fun toggleKeyboard() {

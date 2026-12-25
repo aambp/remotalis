@@ -168,6 +168,9 @@ class VncSession(
     fun key(keysym: Int, down: Boolean) = client.key(keysym, down)
     fun sendClipboard(text: String) = client.clipboard(text)
 
+    /** True for a Mac, which pastes with Cmd+V. */
+    val isMac: Boolean get() = client.isMac
+
     override val ended: Boolean get() = _state.value is State.Ended
 
     override fun disconnect() {

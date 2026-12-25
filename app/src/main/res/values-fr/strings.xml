@@ -129,6 +129,7 @@
     <string name="ssh_copied">Copié</string>
     <string name="vnc_unsupported_security">Le serveur demande un type de sécurité non pris en charge (%1$s). Autorisez l’authentification par mot de passe VNC ou TLS dans les réglages du serveur.</string>
     <string name="vnc_clipboard_sent">Presse-papiers envoyé au serveur : collez-le avec Ctrl+V</string>
+    <string name="vnc_clipboard_sent_mac">Presse-papiers envoyé au Mac : collez-le avec Cmd+V</string>
     <string name="hostkey_new_title">Nouveau serveur</string>
     <string name="hostkey_new_message">%1$s\nClé %2$s :\n%3$s\n\nEn cas de doute, vérifiez l’empreinte avec l’administrateur du serveur. Faire confiance à cette clé et se connecter ?</string>
     <string name="hostkey_changed_title">La clé du serveur a changé !</string>

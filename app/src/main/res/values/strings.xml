@@ -138,6 +138,7 @@
     <string name="ssh_copied">Copied</string>
     <string name="vnc_unsupported_security">The server asks for a security type the app does not support (%1$s). Allow VNC password or TLS authentication in the server settings.</string>
     <string name="vnc_clipboard_sent">Clipboard sent to the server: paste it there with Ctrl+V</string>
+    <string name="vnc_clipboard_sent_mac">Clipboard sent to the Mac: paste it there with Cmd+V</string>
     <string name="hostkey_new_title">New server</string>
     <string name="hostkey_new_message">%1$s\nKey %2$s:\n%3$s\n\nIf you are not sure, check the fingerprint with the server administrator. Trust this key and connect?</string>
     <string name="hostkey_changed_title">Server key changed!</string>
