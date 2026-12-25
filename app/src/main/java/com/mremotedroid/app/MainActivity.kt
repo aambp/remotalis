@@ -39,6 +39,7 @@ import com.mremotedroid.app.ui.edit.EditViewModel
 import com.mremotedroid.app.ui.theme.MRemoteTheme
 import com.mremotedroid.app.ui.tree.ConnectionTreeScreen
 import com.mremotedroid.app.ui.tree.TreeViewModel
+import com.mremotedroid.app.update.AppUpdate
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : FragmentActivity() {
@@ -87,6 +88,8 @@ class MainActivity : FragmentActivity() {
         )
         // session logs are no longer collected; drop one left by an older version
         File(filesDir, "last_session_log.txt").delete()
+        // a newer release is offered at most once a day, and only after a crash report
+        if (savedInstanceState == null) AppUpdate.checkAtStart(this)
     }
 
     /** Offers to share a saved report file (then deletes it). Returns true if shown. */
