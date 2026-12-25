@@ -72,7 +72,8 @@ class ConnectionRepository(private val db: AppDatabase) {
         privateKey: String? = null,
         sshTunnelId: String? = existing?.sshTunnelId,
         portForwards: String = existing?.portForwards.orEmpty(),
-        macAddress: String = existing?.macAddress.orEmpty()
+        macAddress: String = existing?.macAddress.orEmpty(),
+        wolBroadcast: String = existing?.wolBroadcast.orEmpty()
     ) {
         // Re-encrypt only when the user entered a new password; otherwise keep the old blob.
         val blob = when {
@@ -117,7 +118,8 @@ class ConnectionRepository(private val db: AppDatabase) {
             },
             sshTunnelId = sshTunnelId?.takeIf { it != existing?.id },
             portForwards = portForwards,
-            macAddress = macAddress
+            macAddress = macAddress,
+            wolBroadcast = wolBroadcast.trim()
         )
         dao.upsert(node)
     }

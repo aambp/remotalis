@@ -162,7 +162,7 @@ class TreeViewModel(
             done(false)
             return@launch
         }
-        withContext(Dispatchers.IO) { runCatching { WakeOnLan.send(mac, node.hostname) } }
+        withContext(Dispatchers.IO) { runCatching { WakeOnLan.send(mac, node.hostname, node.wolBroadcast) } }
         done(true)
         // give the machine time to boot, then look again
         kotlinx.coroutines.delay(WAKE_RECHECK_MS)

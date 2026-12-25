@@ -156,6 +156,9 @@
     <string name="field_mac">MAC-Adresse (Wake-on-LAN)</string>
     <string name="hint_mac">Damit lässt sich der Computer über das Verbindungsmenü aufwecken.</string>
     <string name="wol_bad_mac">Ungültige MAC-Adresse</string>
+    <string name="field_wol_broadcast">Broadcast-Adresse (Wake-on-LAN)</string>
+    <string name="hint_wol_broadcast">Optional. Das Netz des Computers, um ihn aus einem anderen Netz (VPN) aufzuwecken. Beispiel: 192.168.1.255</string>
+    <string name="wol_bad_broadcast">Ungültige Broadcast-Adresse</string>
     <string name="wol_sent">Wake-on-LAN an %1$s gesendet</string>
     <string name="action_wake">Aufwecken (Wake-on-LAN)</string>
     <string name="menu_reachability">Servererreichbarkeit</string>

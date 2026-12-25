@@ -156,6 +156,9 @@
     <string name="field_mac">Dirección MAC (Wake-on-LAN)</string>
     <string name="hint_mac">Permite encender el equipo desde el menú de la conexión.</string>
     <string name="wol_bad_mac">Dirección MAC no válida</string>
+    <string name="field_wol_broadcast">Dirección de difusión (Wake-on-LAN)</string>
+    <string name="hint_wol_broadcast">Opcional. La red del equipo, para encenderlo desde otra red (VPN). Ejemplo: 192.168.1.255</string>
+    <string name="wol_bad_broadcast">Dirección de difusión no válida</string>
     <string name="wol_sent">Wake-on-LAN enviado a %1$s</string>
     <string name="action_wake">Encender (Wake-on-LAN)</string>
     <string name="menu_reachability">Disponibilidad de servidores</string>

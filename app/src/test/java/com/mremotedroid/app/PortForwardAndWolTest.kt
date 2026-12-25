@@ -58,6 +58,32 @@ class PortForwardAndWolTest {
     }
 
     @Test
+    fun sendsMagicPacketToBroadcastAddress() {
+        val listener = runCatching {
+            java.net.DatagramSocket(java.net.InetSocketAddress("127.0.0.1", 9)).apply { soTimeout = 3000 }
+        }.getOrNull() ?: return // port taken: nothing to check here
+        listener.use {
+            val mac = WakeOnLan.parseMac("01:23:45:67:89:ab")!!
+            // 127.0.0.1 stands for the home network's broadcast address
+            WakeOnLan.send(mac, null, "127.0.0.1")
+            val packet = java.net.DatagramPacket(ByteArray(200), 200)
+            it.receive(packet)
+            assertEquals(102, packet.length)
+        }
+    }
+
+    @Test
+    fun validatesBroadcastAddresses() {
+        assertEquals(true, WakeOnLan.isValidBroadcast(""))
+        assertEquals(true, WakeOnLan.isValidBroadcast("192.168.1.255"))
+        assertEquals(true, WakeOnLan.isValidBroadcast(" 10.0.0.255 "))
+        assertEquals(false, WakeOnLan.isValidBroadcast("192.168.1"))
+        assertEquals(false, WakeOnLan.isValidBroadcast("192.168.1.256"))
+        assertEquals(false, WakeOnLan.isValidBroadcast("nas.local"))
+        assertEquals(false, WakeOnLan.isValidBroadcast("192.168.1.-1"))
+    }
+
+    @Test
     fun parsesMacAddresses() {
         val expected = byteArrayOf(0x00, 0x11, 0x22, 0x33, 0x44, 0x55)
         assertArrayEquals(expected, WakeOnLan.parseMac("00:11:22:33:44:55"))

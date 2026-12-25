@@ -165,6 +165,9 @@
     <string name="field_mac">MAC address (Wake-on-LAN)</string>
     <string name="hint_mac">Lets you wake the computer from the connection menu.</string>
     <string name="wol_bad_mac">Invalid MAC address</string>
+    <string name="field_wol_broadcast">Broadcast address (Wake-on-LAN)</string>
+    <string name="hint_wol_broadcast">Optional. The network of the computer, for waking it from another network (VPN). Example: 192.168.1.255</string>
+    <string name="wol_bad_broadcast">Invalid broadcast address</string>
     <string name="wol_sent">Wake-on-LAN sent to %1$s</string>
     <string name="action_wake">Wake up (Wake-on-LAN)</string>
     <string name="menu_reachability">Server availability</string>

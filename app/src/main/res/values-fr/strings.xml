@@ -156,6 +156,9 @@
     <string name="field_mac">Adresse MAC (Wake-on-LAN)</string>
     <string name="hint_mac">Permet d\'allumer l\'ordinateur depuis le menu de la connexion.</string>
     <string name="wol_bad_mac">Adresse MAC non valide</string>
+    <string name="field_wol_broadcast">Adresse de diffusion (Wake-on-LAN)</string>
+    <string name="hint_wol_broadcast">Facultatif. Le réseau de l\'ordinateur, pour le réveiller depuis un autre réseau (VPN). Exemple : 192.168.1.255</string>
+    <string name="wol_bad_broadcast">Adresse de diffusion non valide</string>
     <string name="wol_sent">Wake-on-LAN envoyé à %1$s</string>
     <string name="action_wake">Réveiller (Wake-on-LAN)</string>
     <string name="menu_reachability">Disponibilité des serveurs</string>
