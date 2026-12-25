@@ -178,7 +178,8 @@ class RfbClient(
             username.isNotBlank() -> listOf(SEC_ARD, SEC_VNC)
             else -> listOf(SEC_VNC, SEC_ARD)
         }
-        val usable = (listOf(SEC_VENCRYPT, SEC_NONE) + passwords).filter { it in types }
+        // Tight (TightVNC's server, in its default mode) offers only itself: it wraps the password or no-auth choice
+        val usable = (listOf(SEC_VENCRYPT, SEC_NONE) + passwords + SEC_TIGHT).filter { it in types }
         val type = usable.firstOrNull { useTls || it != SEC_VENCRYPT }
             ?: throw UnsupportedSecurityException(types)
         if (version != 3) {
@@ -193,6 +194,10 @@ class RfbClient(
             }
             SEC_VENCRYPT -> {
                 veNCrypt(hasAlternative = usable.size > 1)
+                checkSecurityResult(version)
+            }
+            SEC_TIGHT -> {
+                tight()
                 checkSecurityResult(version)
             }
             SEC_ARD -> {
@@ -272,6 +277,39 @@ class RfbClient(
     }
 
     /** The certificate is usually self-signed, so [Listener.acceptCertificate] decides about it. */
+    /**
+     * Tight security (type 16): the server lists its tunnels, then its authentication types,
+     * each as 16-byte capabilities whose first four bytes are the code. The client picks
+     * no tunnel, then VNC password (2) or None (1); the rest is the usual exchange.
+     */
+    private fun tight() {
+        val tunnels = input.readInt()
+        if (tunnels < 0 || tunnels > MAX_TIGHT_CAPABILITIES) throw IOException("bad tunnel count")
+        capabilities(tunnels)
+        if (tunnels > 0) { // the client picks a tunnel only when the server offers some
+            output.writeInt(TIGHT_NO_TUNNEL)
+            output.flush()
+        }
+        val count = input.readInt()
+        if (count < 0 || count > MAX_TIGHT_CAPABILITIES) throw IOException("bad authentication count")
+        val auths = capabilities(count)
+        val chosen = when {
+            SEC_VNC in auths && (SEC_NONE !in auths || !password.isNullOrEmpty()) -> SEC_VNC
+            SEC_NONE in auths -> SEC_NONE
+            else -> throw UnsupportedSecurityException(auths)
+        }
+        output.writeInt(chosen)
+        output.flush()
+        if (chosen == SEC_VNC) vncAuth()
+    }
+
+    /** Reads [count] 16-byte capabilities and returns their codes. */
+    private fun capabilities(count: Int): List<Int> = List(count) {
+        val code = input.readInt()
+        input.readFully(ByteArray(12)) // vendor and signature
+        code
+    }
+
     private fun startTls() {
         // checked after the handshake, before any login is sent
         val trustAll = object : X509TrustManager {
@@ -720,6 +758,9 @@ class RfbClient(
         const val SEC_VNC = 2
         const val SEC_VENCRYPT = 19
         const val SEC_ARD = 30
+        const val SEC_TIGHT = 16
+        private const val TIGHT_NO_TUNNEL = 0
+        private const val MAX_TIGHT_CAPABILITIES = 64
         private const val X509_NONE = 260
         private const val X509_VNC = 261
         private const val X509_PLAIN = 262

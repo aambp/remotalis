@@ -216,6 +216,47 @@ class RfbClientTest {
     }
 
     @Test
+    fun tightServerWithPasswordLogsIn() {
+        val listener = Recorder()
+        val outcome = run(listener, {
+            assertEquals(16, handshake(16))
+            output.writeInt(0) // no tunnels offered: none is chosen
+            output.writeInt(1) // one authentication type
+            output.writeInt(2) // VNC password
+            output.write(ByteArray(12)) // vendor and signature
+            assertEquals(2, input.readInt())
+            output.write(ByteArray(16)) // challenge
+            input.readFully(ByteArray(16))
+            desktop(4, 4)
+            socket.shutdownOutput()
+            drain()
+        })
+        assertTrue("${outcome.error}", outcome.error is EOFException) // the server hangs up after the desktop
+        assertEquals(listOf(4 to 4), listener.sizes)
+    }
+
+    @Test
+    fun tightServerWithTunnelAndNoAuthLogsIn() {
+        val listener = Recorder()
+        val outcome = run(listener, {
+            handshake(16)
+            output.writeInt(1) // one tunnel offered
+            output.writeInt(0) // NOTUNNEL capability
+            output.write(ByteArray(12))
+            assertEquals(0, input.readInt()) // the client declines the tunnel
+            output.writeInt(1) // one authentication type
+            output.writeInt(1) // None
+            output.write(ByteArray(12))
+            assertEquals(1, input.readInt())
+            desktop(4, 4)
+            socket.shutdownOutput()
+            drain()
+        })
+        assertTrue("${outcome.error}", outcome.error is EOFException) // the server hangs up after the desktop
+        assertEquals(listOf(4 to 4), listener.sizes)
+    }
+
+    @Test
     fun hugeDesktopIsRefused() {
         val listener = Recorder()
         val outcome = run(listener, {
