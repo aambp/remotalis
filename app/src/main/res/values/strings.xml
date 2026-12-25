@@ -339,4 +339,21 @@
     <string name="update_uptodate">Remotalis is up to date.</string>
     <string name="update_downloading">Downloading the update…</string>
     <string name="update_failed">Could not check or download the update.</string>
+    <string name="vnc_touchpad">Touchpad mode</string>
+    <string name="vnc_touchpad_on">Touchpad mode: one finger moves the cursor, a tap clicks it, two fingers scroll, a two-finger tap is a right click, touch and hold then move to drag.</string>
+    <string name="vnc_touchpad_off">Screen mode: touch the desktop where you want to click.</string>
+    <string name="vnc_disconnect">Disconnect</string>
+    <string name="settings_history">History</string>
+    <string name="history_enabled">Keep a history of what is sent</string>
+    <string name="history_enabled_hint">Pasted texts, saved commands and connections. Typed keys are never recorded.</string>
+    <string name="history_open">Show the history</string>
+    <string name="history_open_hint">What was sent, to which machine, and when</string>
+    <string name="history_title">History</string>
+    <string name="history_clear">Erase</string>
+    <string name="history_clear_confirm">Erase the whole history?</string>
+    <string name="history_empty">Nothing recorded yet.</string>
+    <string name="history_hint">Stored encrypted on this phone and left out of backups. Passwords and typed keys are never recorded.</string>
+    <string name="history_kind_paste">Pasted</string>
+    <string name="history_kind_command">Command</string>
+    <string name="history_kind_connect">Connected</string>
 </resources>

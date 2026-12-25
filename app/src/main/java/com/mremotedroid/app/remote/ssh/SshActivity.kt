@@ -35,6 +35,8 @@ import com.freerdp.freerdpcore.presentation.KeyPanel
 import com.freerdp.freerdpcore.presentation.KeyPanel.Key
 import com.mremotedroid.app.R
 import com.mremotedroid.app.data.db.NodeEntity
+import com.mremotedroid.app.data.history.HistoryKind
+import com.mremotedroid.app.data.history.HistoryStore
 import com.mremotedroid.app.data.settings.SnippetStore
 import com.mremotedroid.app.launch.EmbeddedRdpLauncher
 import com.mremotedroid.app.remote.SessionUi
@@ -292,6 +294,7 @@ class SshActivity : ComponentActivity() {
                 if (i < snippets.size) {
                     val bytes = SnippetStore.keystrokes(snippets[i])
                     session?.terminal?.write(bytes, 0, bytes.size)
+                    session?.let { HistoryStore.get(this).add(HistoryKind.COMMAND, it.title, snippets[i].command) }
                     terminalView.requestFocus()
                 } else {
                     addSnippet(store)

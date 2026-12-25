@@ -6,6 +6,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.CoroutineScope
 import com.mremotedroid.app.launch.EmbeddedRdpLauncher
 import com.mremotedroid.app.data.db.NodeEntity
+import com.mremotedroid.app.data.history.HistoryKind
+import com.mremotedroid.app.data.history.HistoryStore
 import com.freerdp.freerdpcore.presentation.SessionIntents
 import android.app.AlertDialog
 import android.content.ClipData
@@ -173,7 +175,9 @@ class VncActivity : ComponentActivity(), VncView.Listener {
                 KeyPanel.desktopMainKeys(), KeyPanel.desktopTabs(this@VncActivity),
                 listOf(
                     Key.action(ACTION_FIT, CoreR.drawable.ic_session_fit, CoreR.string.menu_fit_screen),
-                    Key.action(ACTION_CLIPBOARD, R.drawable.ic_key_paste, R.string.vnc_send_clipboard)
+                    Key.action(ACTION_TOUCHPAD, R.drawable.ic_touchpad, R.string.vnc_touchpad),
+                    Key.action(ACTION_CLIPBOARD, R.drawable.ic_key_paste, R.string.vnc_send_clipboard),
+                    Key.action(ACTION_DISCONNECT, R.drawable.ic_disconnect, R.string.vnc_disconnect)
                 ),
                 panelListener
             )
@@ -213,6 +217,8 @@ class VncActivity : ComponentActivity(), VncView.Listener {
         override fun onPanelAction(action: Int) = when (action) {
             KeyPanel.ACTION_KEYBOARD -> toggleKeyboard()
             ACTION_FIT -> vncView.resetZoom()
+            ACTION_TOUCHPAD -> toggleTouchpad()
+            ACTION_DISCONNECT -> SessionUi.confirmDisconnect(this@VncActivity, session?.state?.value !is VncSession.State.Ended) { closeSession() }
             else -> sendClipboard()
         }
 
@@ -222,11 +228,21 @@ class VncActivity : ComponentActivity(), VncView.Listener {
         }
     }
 
+    /** Switches between touching the desktop directly and a touchpad with a visible cursor. */
+    private fun toggleTouchpad() {
+        vncView.touchpadMode = !vncView.touchpadMode
+        val text = if (vncView.touchpadMode) R.string.vnc_touchpad_on else R.string.vnc_touchpad_off
+        android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show()
+    }
+
     /** Puts the phone's clipboard on the server's clipboard (paste it there with Ctrl+V). */
     private fun sendClipboard() {
         val clip = getSystemService(ClipboardManager::class.java).primaryClip ?: return
         val text = clip.getItemAt(0)?.coerceToText(this)?.toString() ?: return
-        session?.sendClipboard(text)
+        session?.let {
+            it.sendClipboard(text)
+            HistoryStore.get(this).add(HistoryKind.PASTE, it.title, text)
+        }
         android.widget.Toast.makeText(this, R.string.vnc_clipboard_sent, android.widget.Toast.LENGTH_SHORT).show()
     }
 
@@ -289,5 +305,7 @@ class VncActivity : ComponentActivity(), VncView.Listener {
     private companion object {
         const val ACTION_FIT = KeyPanel.ACTION_CUSTOM
         const val ACTION_CLIPBOARD = KeyPanel.ACTION_CUSTOM + 1
+        const val ACTION_TOUCHPAD = KeyPanel.ACTION_CUSTOM + 2
+        const val ACTION_DISCONNECT = KeyPanel.ACTION_CUSTOM + 3
     }
 }

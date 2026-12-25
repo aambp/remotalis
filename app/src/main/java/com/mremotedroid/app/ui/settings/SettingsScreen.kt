@@ -76,6 +76,8 @@ fun SettingsScreen(settings: AppSettings, repo: ConnectionRepository, onBack: ()
     var hideContent by remember(generation) { mutableStateOf(SessionIntents.isHideContent(context)) }
     var screenOn by remember(generation) { mutableStateOf(SessionIntents.isKeepScreenOn(context)) }
     var reachability by remember(generation) { mutableStateOf(settings.showReachability) }
+    var historyOn by remember(generation) { mutableStateOf(settings.historyEnabled) }
+    var showHistory by rememberSaveable { mutableStateOf(false) }
     var scale by remember(generation) { mutableStateOf(SessionIntents.getDesktopScale(context)) }
 
     var scaleDialog by remember { mutableStateOf(false) }
@@ -129,6 +131,12 @@ fun SettingsScreen(settings: AppSettings, repo: ConnectionRepository, onBack: ()
         if (uri != null && password.isNotEmpty()) run {
             resources.getString(R.string.backup_restored, backup.restore(uri, password))
         }
+    }
+
+    // after every remember above, so the screen can be swapped without changing their order
+    if (showHistory) {
+        HistoryScreen(onBack = { showHistory = false })
+        return
     }
 
     Scaffold(
@@ -187,6 +195,16 @@ fun SettingsScreen(settings: AppSettings, repo: ConnectionRepository, onBack: ()
             }
             ActionRow(stringResource(R.string.backup_restore), stringResource(R.string.backup_restore_hint)) {
                 unlocked(R.string.backup_restore) { restoreDialog = true }
+            }
+            HorizontalDivider()
+
+            Section(R.string.settings_history)
+            SwitchRow(R.string.history_enabled, R.string.history_enabled_hint, historyOn) {
+                settings.historyEnabled = it
+                historyOn = it
+            }
+            ActionRow(stringResource(R.string.history_open), stringResource(R.string.history_open_hint)) {
+                unlocked(R.string.history_open) { showHistory = true }
             }
         }
     }

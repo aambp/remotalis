@@ -330,4 +330,21 @@
     <string name="update_uptodate">Remotalis est à jour.</string>
     <string name="update_downloading">Téléchargement de la mise à jour…</string>
     <string name="update_failed">Impossible de vérifier ou de télécharger la mise à jour.</string>
+    <string name="vnc_touchpad">Pavé tactile</string>
+    <string name="vnc_touchpad_on">Pavé tactile : un doigt déplace le curseur, un tap clique, deux doigts défilent, un tap à deux doigts fait un clic droit, appui long puis déplacement pour glisser.</string>
+    <string name="vnc_touchpad_off">Mode écran : touchez le bureau à l\'endroit où vous voulez cliquer.</string>
+    <string name="vnc_disconnect">Se déconnecter</string>
+    <string name="settings_history">Historique</string>
+    <string name="history_enabled">Garder l\'historique des envois</string>
+    <string name="history_enabled_hint">Textes collés, commandes enregistrées et connexions. Ce qui est tapé n\'est jamais enregistré.</string>
+    <string name="history_open">Voir l\'historique</string>
+    <string name="history_open_hint">Ce qui a été envoyé, à quelle machine et à quelle heure</string>
+    <string name="history_title">Historique</string>
+    <string name="history_clear">Effacer</string>
+    <string name="history_clear_confirm">Effacer tout l\'historique ?</string>
+    <string name="history_empty">Rien d\'enregistré pour l\'instant.</string>
+    <string name="history_hint">Chiffré sur ce téléphone et exclu des sauvegardes. Les mots de passe et la frappe au clavier ne sont jamais enregistrés.</string>
+    <string name="history_kind_paste">Collé</string>
+    <string name="history_kind_command">Commande</string>
+    <string name="history_kind_connect">Connexion</string>
 </resources>
