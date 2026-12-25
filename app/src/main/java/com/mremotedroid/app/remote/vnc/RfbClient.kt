@@ -69,6 +69,10 @@ class RfbClient(
     private val writer = Executors.newSingleThreadExecutor()
     @Volatile private var closed = false
 
+    /** True once the server has chosen Apple Remote Desktop authentication, that is a Mac. */
+    @Volatile var isMac = false
+        private set
+
     var width = 0
         private set
     var height = 0
@@ -201,6 +205,8 @@ class RfbClient(
                 checkSecurityResult(version)
             }
             SEC_ARD -> {
+                // only macOS Screen Sharing offers Apple Remote Desktop authentication
+                isMac = true
                 ardAuth()
                 val result = runCatching { checkSecurityResult(version) }
                 if (result.exceptionOrNull() is AuthException && types.contains(SEC_VNC)) accountRefused = true
