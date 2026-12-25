@@ -85,6 +85,9 @@ class VncSession(
 
         override fun requestPassword(): String? = ask(Prompt.Secret(null)) as? String
 
+        @Suppress("UNCHECKED_CAST")
+        override fun requestAccount(): Pair<String, String>? = ask(Prompt.Account) as? Pair<String, String>
+
         override fun acceptCertificate(chain: Array<X509Certificate>) = checkCertificate(chain)
     })
 

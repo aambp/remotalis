@@ -23,6 +23,9 @@ sealed interface Prompt {
     /** A secret the server asks for; [label] is the server's own wording, if any. */
     data class Secret(val label: String?) : Prompt
 
+    /** A Mac account (user name and password) when none is stored; the answer is a Pair of both, or null. */
+    data object Account : Prompt
+
     /** A server certificate nobody vouches for, or another one than before. */
     data class Certificate(
         val server: String,

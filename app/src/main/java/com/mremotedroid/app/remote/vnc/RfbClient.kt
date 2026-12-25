@@ -45,6 +45,9 @@ class RfbClient(
         /** Asked when the server wants a password and none is stored; null cancels. */
         fun requestPassword(): String?
 
+        /** Asked when a Mac needs an account and none is stored: (user name, password), or null to cancel. */
+        fun requestAccount(): Pair<String, String>? = null
+
         /** Whether to go on with a server that shows this certificate (its own first). */
         fun acceptCertificate(chain: Array<X509Certificate>): Boolean
     }
@@ -292,7 +295,6 @@ class RfbClient(
 
     /** Apple Remote Desktop (type 30): Diffie-Hellman, then AES-128-ECB of user and password. */
     private fun ardAuth() {
-        if (username.isBlank()) throw UserNameNeededException()
         val generator = input.readUnsignedShort()
         val keyLength = input.readUnsignedShort()
         val prime = ByteArray(keyLength).also { input.readFully(it) }
@@ -311,8 +313,12 @@ class RfbClient(
             System.arraycopy(bytes, 0, credentials, offset, n)
             credentials[offset + n] = 0
         }
-        put(username, 0)
-        put(secret(), 64)
+        // no stored account: ask for it here, the user is in front of the screen
+        val (user, pass) = if (username.isBlank()) {
+            listener.requestAccount() ?: throw UserNameNeededException()
+        } else username to secret()
+        put(user, 0)
+        put(pass, 64)
         val cipher = Cipher.getInstance("AES/ECB/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"))
         output.write(cipher.doFinal(credentials))

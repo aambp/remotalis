@@ -38,6 +38,32 @@ object SessionUi {
             is Prompt.Certificate -> CertificateDialog.show(
                 activity, prompt.server, prompt.certificate, prompt.fingerprint, prompt.changed
             ) { session.answer(it) }
+            is Prompt.Account -> {
+                val user = EditText(activity).apply {
+                    inputType = InputType.TYPE_CLASS_TEXT
+                    hint = activity.getString(R.string.field_user)
+                }
+                val pass = EditText(activity).apply {
+                    inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                    hint = activity.getString(R.string.field_password)
+                }
+                val box = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(activity, 20), dp(activity, 8), dp(activity, 20), 0)
+                    addView(user, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                    addView(pass, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                }
+                AlertDialog.Builder(activity)
+                    .setTitle(R.string.vnc_account_title)
+                    .setMessage(R.string.vnc_user_needed)
+                    .setView(box)
+                    .setCancelable(false)
+                    .setPositiveButton(R.string.action_ok) { _, _ ->
+                        session.answer(user.text.toString().trim() to pass.text.toString())
+                    }
+                    .setNegativeButton(R.string.action_cancel) { _, _ -> session.answer(null) }
+                    .show()
+            }
             is Prompt.Secret -> {
                 val field = EditText(activity).apply {
                     inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
