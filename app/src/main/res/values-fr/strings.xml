@@ -142,7 +142,7 @@
     <string name="key_none">Pas de clé : connexion par mot de passe</string>
     <string name="key_choose">Choisir le fichier de clé</string>
     <string name="hint_private_key">Fichier OpenSSH ou PEM (id_ed25519, id_rsa…). Si la clé est protégée, saisissez sa phrase secrète comme mot de passe.</string>
-    <string name="hint_vnc_login">VNC : le mot de passe est celui de VNC. Le nom d’utilisateur ne sert qu’aux serveurs qui le demandent (TigerVNC avec utilisateurs système, macOS).</string>
+    <string name="hint_vnc_login">VNC : pour un Mac, saisissez le nom de votre compte Mac et son mot de passe. Pour un PC TightVNC ou un autre serveur VNC, laissez le nom vide et saisissez le mot de passe VNC.</string>
     <string name="about_terminal_note">Le module de terminal a été modifié pour les sessions SSH ; son code source est disponible dans le dépôt.</string>
     <string name="tunnel_connecting">Connexion via %1$s…</string>
     <string name="tunnel_failed">Tunnel SSH %1$s : %2$s</string>

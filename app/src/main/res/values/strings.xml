@@ -151,7 +151,7 @@
     <string name="key_none">No key: password login</string>
     <string name="key_choose">Choose key file</string>
     <string name="hint_private_key">OpenSSH or PEM file (id_ed25519, id_rsa…). If the key is protected, enter its passphrase as the password.</string>
-    <string name="hint_vnc_login">VNC: the password is the VNC password. The username is only needed for servers that ask for one (TigerVNC with system users, macOS).</string>
+    <string name="hint_vnc_login">VNC: for a Mac, enter your Mac account name and its password. For a PC running TightVNC or another VNC server, leave the name empty and enter the VNC password.</string>
     <string name="about_terminal_note">The terminal module was modified for SSH sessions; its source code is available in the repository.</string>
     <string name="tunnel_connecting">Connecting through %1$s…</string>
     <string name="tunnel_failed">SSH tunnel %1$s: %2$s</string>
