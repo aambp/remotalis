@@ -452,7 +452,7 @@ class RfbClient(
                     input.skipBytes(3)
                     val len = input.readInt()
                     if (len !in 0..MAX_CLIPBOARD) throw IOException("clipboard of $len bytes")
-                    val text = ByteArray(len).also { input.readFully(it) }.toString(Charsets.ISO_8859_1)
+                    val text = ClipboardText.decode(ByteArray(len).also { input.readFully(it) })
                     listener.onClipboard(text)
                 }
                 else -> throw IOException("unknown server message $type")
@@ -739,7 +739,7 @@ class RfbClient(
     }
 
     fun clipboard(text: String) = send {
-        val bytes = text.toByteArray(Charsets.ISO_8859_1)
+        val bytes = ClipboardText.encode(text)
         writeByte(6)
         write(ByteArray(3))
         writeInt(bytes.size)
