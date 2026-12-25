@@ -129,7 +129,7 @@ private fun AppNav(
 
     // while locked, the screens are not composed at all: no shortcut or file is acted on yet
     if (AppLock.locked) {
-        LockScreen(onUnlocked = { AppLock.unlock() })
+        LockScreen(onUnlocked = { AppLock.unlock(SystemClock.elapsedRealtime()) })
         return
     }
 

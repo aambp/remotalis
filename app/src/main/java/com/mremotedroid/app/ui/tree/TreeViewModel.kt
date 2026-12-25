@@ -4,6 +4,7 @@ import com.mremotedroid.app.R
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
@@ -21,6 +22,7 @@ import com.mremotedroid.app.launch.EmbeddedRdpLauncher
 import com.mremotedroid.app.launch.Reachability
 import com.mremotedroid.app.launch.WakeOnLan
 import com.mremotedroid.app.remote.ssh.SshTarget
+import com.mremotedroid.app.security.AppLock
 import com.mremotedroid.app.data.settings.AppSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,7 +90,7 @@ class TreeViewModel(
     val message: StateFlow<TreeMessage?> = _message
 
     /** Whether reading stored passwords in bulk (an export) needs an unlock first. */
-    val locked: Boolean get() = settings.biometricLock && !_unlocked.value
+    val locked: Boolean get() = settings.biometricLock && !_unlocked.value && !recentAppUnlock()
 
     val credentials: StateFlow<List<CredentialEntity>> =
         repo.observeCredentials().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -123,7 +125,11 @@ class TreeViewModel(
 
     /** Whether using this login's stored passwords should require an unlock first. */
     fun needsUnlock(login: ResolvedLogin): Boolean =
-        settings.biometricLock && login.hasStoredPassword && !_unlocked.value
+        settings.biometricLock && login.hasStoredPassword && !_unlocked.value && !recentAppUnlock()
+
+    /** An app unlock a moment ago (app lock on) already proves the user: no second prompt. */
+    private fun recentAppUnlock(): Boolean =
+        AppLock.unlockedRecently(SystemClock.elapsedRealtime())
 
     fun decrypted(login: ResolvedLogin) = EmbeddedRdpLauncher.Login(
         username = login.username,
