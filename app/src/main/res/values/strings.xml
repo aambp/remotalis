@@ -358,4 +358,10 @@
     <string name="vnc_shortcut_cmd_space">Cmd+Space</string>
     <string name="vnc_shortcut_escape">Escape (Android Back)</string>
     <string name="vnc_shortcut_home">Home (Android Home)</string>
+    <string name="settings_app_lock">Lock the app when it opens</string>
+    <string name="settings_app_lock_hint">Ask for fingerprint, face or screen lock when the app opens, and again after 30 seconds in the background</string>
+    <string name="settings_app_lock_needs_credential">Set up a fingerprint or a screen lock on this device first</string>
+    <string name="lock_title">Remotalis is locked</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_no_prompt">Cannot show the unlock prompt: tap Unlock to try again</string>
 </resources>
