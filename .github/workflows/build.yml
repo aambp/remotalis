@@ -3,6 +3,8 @@ name: APK
 on:
   push:
     branches: [main]
+  # branches: tests and a debug APK, as an artifact only; nothing is published
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -13,8 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
-      KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+      # signing only for main: a pull request builds a debug APK, never a release
+      KEYSTORE_B64: ${{ github.event_name != 'pull_request' && secrets.KEYSTORE_B64 || '' }}
+      KEYSTORE_PASS: ${{ github.event_name != 'pull_request' && secrets.KEYSTORE_PASS || '' }}
       VC: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
@@ -54,13 +57,13 @@ jobs:
           path: out/
           if-no-files-found: error
       - name: Release
-        if: env.KEYSTORE_B64 != ''
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.KEYSTORE_B64 != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "v1.0.$VC" out/Remotalis.apk --title "Remotalis 1.0.$VC" --notes "$(git log -1 --format=%s)"
       # one trial APK, always the latest, while the app is not signed yet
       - name: Trial release
-        if: env.KEYSTORE_B64 == ''
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.KEYSTORE_B64 == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -3,6 +3,8 @@ package com.mremotedroid.app.remote
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.mremotedroid.app.data.history.HistoryKind
+import com.mremotedroid.app.data.history.HistoryStore
 import com.freerdp.freerdpcore.services.SessionKeepAliveService
 import com.mremotedroid.app.data.db.NodeEntity
 import com.mremotedroid.app.launch.EmbeddedRdpLauncher
@@ -98,6 +100,7 @@ object RemoteSessions {
 
     fun register(context: Context, session: RemoteSession, reopen: Intent) {
         sessions[session.tag] = session
+        HistoryStore.get(context).add(HistoryKind.CONNECT, session.title, "")
         SessionKeepAliveService.start(context, session.instanceId, session.title, session.tag, reopen)
         notifyChanged()
     }
